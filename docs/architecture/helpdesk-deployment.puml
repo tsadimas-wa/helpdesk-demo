@@ -1,0 +1,52 @@
+@startuml helpdesk-deployment
+' Helpdesk — UML Deployment Diagram της παραγωγής (R1)
+' Πού τρέχει κάθε artifact και πώς επικοινωνούν οι κόμβοι.
+title Helpdesk — UML Deployment Diagram (παραγωγή)
+skinparam componentStyle uml2
+left to right direction
+
+node "PC / κινητό" as pc <<device>> {
+  artifact "SPA (στον browser)" as spa
+}
+
+rectangle "EU region (π.χ. Frankfurt) — C-01, NFR-10" as eu <<cloud region>> {
+
+  node "Load balancer" as lb <<node>> {
+    artifact "Traefik · TLS" as traefik
+  }
+
+  ' Δύο ίδια app nodes: συνεχίζουμε αν πέσει ο ένας (NFR-04),
+  ' αναβαθμίζουμε έναν-έναν χωρίς διακοπή (NFR-05)
+  node "app-node-1" as n1 <<VM>> {
+    node "Docker" as d1 <<executionEnvironment>> {
+      artifact "helpdesk-api:1.4.0" as api1
+      artifact "helpdesk-worker:1.4.0" as wk1
+    }
+  }
+  node "app-node-2" as n2 <<VM>> {
+    node "Docker" as d2 <<executionEnvironment>> {
+      artifact "helpdesk-api:1.4.0" as api2
+      artifact "helpdesk-worker:1.4.0" as wk2
+    }
+  }
+
+  node "PostgreSQL 17\nprimary + standby" as db <<managed DB>>
+  node "RabbitMQ cluster ×3\nquorum queues" as mq <<node>>
+  node "Object storage (S3)\nR2, IF-04" as s3 <<managed>> #line.dashed
+}
+
+node "Εταιρικός SMTP" as smtp <<on-prem>>
+
+' Communication paths: γραμμή χωρίς βέλος, ετικέτα = πρωτόκολλο
+pc -- lb : HTTPS
+lb -- n1 : HTTP
+lb -- n2 : HTTP
+n1 -- db : SQL/TLS
+n2 -- db : SQL/TLS
+n1 -- mq : AMQP/TLS
+n2 -- mq : AMQP/TLS
+n1 -- s3 : S3/HTTPS
+n2 -- s3 : S3/HTTPS
+n1 -- smtp : SMTP/STARTTLS (VPN)
+n2 -- smtp : SMTP/STARTTLS (VPN)
+@enduml

@@ -1,0 +1,968 @@
+openapi: 3.0.3
+info:
+  title: Helpdesk — Tickets API
+  version: 1.1.3
+  description: |
+    REST API της υπηρεσίας tickets (module **Tickets** του API Application, Π3).
+    Υπόδειγμα για το Π6. Οι μεταβάσεις ακολουθούν τον πίνακα της §5.2 της
+    προδιαγραφής· κάθε μετάβαση που δεν υπάρχει εκεί απαντά `409`.
+
+    **Ταυτοποίηση:** οι χρήστες (portal, κονσόλα) στέλνουν bearer token· τα
+    εξωτερικά συστήματα (IF-02) στέλνουν API key ανά οργανισμό.
+
+    **Σφάλματα:** όλα σε μορφή `application/problem+json` (RFC 9457).
+
+    **1.1.0** (προδιαγραφή 2.10): `requesterEmail` στη δημιουργία με API key
+    (FR-16)· `Idempotency-Key` και στα σχόλια (BR-08)· ανάγνωση λίστας και
+    δημόσιων σχολίων με API key (IF-02)· `429` πάνω από 60 αιτήματα ανά λεπτό
+    ανά API key (NFR-20).
+
+    **1.1.1** (προδιαγραφή 2.11): μόνο περιγραφές. Ποιος πελάτης σχολιάζει,
+    επιβεβαιώνει και ξανανοίγει (§2, FR-23)· απάντηση σε `PENDING` ticket
+    χωρίς agent το στέλνει σε `OPEN` (BR-17). Κανένα σχήμα και κανένας
+    κωδικός δεν άλλαξε.
+
+    **1.1.2** (προδιαγραφή 2.12): μόνο περιγραφές. Στο `title` και στο
+    `description` τα κενά στην αρχή και στο τέλος αφαιρούνται και το μήκος
+    μετρά χαρακτήρες Unicode (FR-10)· μετά τη λήξη της προθεσμίας της §5.2,
+    επιβεβαίωση, reopen και σχόλιο του πελάτη απαντούν `409`. Κανένα σχήμα
+    και κανένας κωδικός δεν άλλαξε.
+
+    **1.1.3** (προδιαγραφή 2.14): μόνο περιγραφές. Για έναν ανωνυμοποιημένο
+    χρήστη (FR-62), το `name` και το `author` είναι «Διαγραμμένος χρήστης»,
+    και το `body` ενός σχολίου που αποκρύφθηκε είναι «[αφαιρέθηκε: αίτημα
+    διαγραφής]». Το `requesterEmail` ενός ανωνυμοποιημένου πελάτη
+    απορρίπτεται, όπως κάθε email που δεν ανήκει σε ενεργό πελάτη (FR-16).
+    Κανένα σχήμα και κανένας κωδικός δεν άλλαξε.
+  contact:
+    name: Ομάδα Helpdesk
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+servers:
+  - url: https://helpdesk.example.gr/api/v1
+    description: Παραγωγή
+  - url: http://localhost:4010
+    description: Mock server (Prism)
+security:
+  - bearerAuth: []
+tags:
+  - name: Tickets
+    description: Δημιουργία, αναζήτηση και προβολή tickets
+  - name: Transitions
+    description: Ενέργειες που αλλάζουν την κατάσταση (§5.2)
+  - name: Comments
+    description: Δημόσια σχόλια και εσωτερικές σημειώσεις
+  - name: History
+    description: Ιστορικό αλλαγών (FR-60, FR-61)
+
+paths:
+  /tickets:
+    post:
+      tags: [Tickets]
+      operationId: createTicket
+      summary: Δημιουργία ticket (FR-10, FR-11, FR-16)
+      description: |
+        Δημιουργεί ticket σε κατάσταση `OPEN` και το δρομολογεί στην ομάδα της
+        κατηγορίας (FR-12). Το email επιβεβαίωσης (FR-30) στέλνεται **ασύγχρονα**
+        (ADR-002). Η κεφαλίδα `Idempotency-Key` προστατεύει από διπλή δημιουργία
+        (ADR-007).
+      security:
+        - bearerAuth: []
+        - apiKey: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTicketRequest'
+            example:
+              title: Δεν φτάνουν τα email ειδοποιήσεων
+              description: Από χθες το πρωί κανένας συνάδελφος δεν λαμβάνει email από την εφαρμογή.
+              category: TECHNICAL
+              priority: HIGH
+      responses:
+        '201':
+          description: Δημιουργήθηκε
+          headers:
+            Location:
+              description: URL του νέου ticket
+              schema:
+                type: string
+              example: /api/v1/tickets/HD-2026-00042
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+              example:
+                number: HD-2026-00042
+                title: Δεν φτάνουν τα email ειδοποιήσεων
+                description: Από χθες το πρωί κανένας συνάδελφος δεν λαμβάνει email από την εφαρμογή.
+                category: TECHNICAL
+                priority: HIGH
+                status: OPEN
+                organization: Alfa ΑΕ
+                team: Τεχνική Υποστήριξη
+                assignee: null
+                escalated: false
+                createdAt: '2026-12-02T08:14:05Z'
+                updatedAt: '2026-12-02T08:14:05Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/IdempotencyMismatch'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags: [Tickets]
+      operationId: listTickets
+      summary: Λίστα tickets (FR-13, FR-15, FR-20)
+      description: |
+        Ο πελάτης βλέπει μόνο τα tickets του οργανισμού του (FR-03, NFR-09)· ο
+        agent και ο supervisor της ομάδας τους (FR-02). Με API key, τα tickets
+        του οργανισμού του key (IF-02). Το φιλτράρισμα γίνεται **πάντα** στον
+        server, όχι στο UI.
+      security:
+        - bearerAuth: []
+        - apiKey: []
+      parameters:
+        - name: status
+          in: query
+          description: Μία ή περισσότερες καταστάσεις, χωρισμένες με κόμμα
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/TicketStatus'
+          style: form
+          explode: false
+          example: [OPEN, IN_PROGRESS]
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/Category'
+        - name: priority
+          in: query
+          schema:
+            $ref: '#/components/schemas/Priority'
+        - name: assignee
+          in: query
+          description: '`me` για «Τα δικά μου», ή id agent'
+          schema:
+            type: string
+          example: me
+        - name: sort
+          in: query
+          description: Πεδίο ταξινόμησης· `-` μπροστά για φθίνουσα
+          schema:
+            type: string
+            enum: [createdAt, -createdAt, priority, -priority, updatedAt, -updatedAt]
+            default: -createdAt
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Μία σελίδα αποτελεσμάτων
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+              example:
+                items:
+                  - number: HD-2026-00042
+                    title: Δεν φτάνουν τα email ειδοποιήσεων
+                    category: TECHNICAL
+                    priority: HIGH
+                    status: OPEN
+                    assignee: null
+                    updatedAt: '2026-12-02T08:14:05Z'
+                page: 0
+                size: 20
+                totalItems: 1
+                totalPages: 1
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /tickets/{number}:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    get:
+      tags: [Tickets]
+      operationId: getTicket
+      summary: Λεπτομέρεια ticket
+      description: |
+        Ticket άλλου οργανισμού απαντά `404`, **όχι** `403`, για να μη
+        μαθαίνει ο πελάτης ότι υπάρχει (NFR-09).
+      security:
+        - bearerAuth: []
+        - apiKey: []
+      responses:
+        '200':
+          description: Το ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+              example:
+                number: HD-2026-00042
+                title: Δεν φτάνουν τα email ειδοποιήσεων
+                description: Από χθες το πρωί κανένας συνάδελφος δεν λαμβάνει email από την εφαρμογή.
+                category: TECHNICAL
+                priority: HIGH
+                status: IN_PROGRESS
+                organization: Alfa ΑΕ
+                team: Τεχνική Υποστήριξη
+                assignee:
+                  id: u-117
+                  name: Νίκος Π.
+                escalated: false
+                createdAt: '2026-12-02T08:14:05Z'
+                updatedAt: '2026-12-02T08:31:40Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      tags: [Tickets]
+      operationId: changePriority
+      summary: Αλλαγή προτεραιότητας (BR-05)
+      description: Μόνο agent ή supervisor της ομάδας, με υποχρεωτική αιτιολόγηση.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePriorityRequest'
+            example:
+              priority: URGENT
+              reason: Όλη η εταιρεία είναι χωρίς email.
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/claim:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: claimTicket
+      summary: Ανάληψη — OPEN → IN_PROGRESS (FR-21, BR-03, BR-04)
+      description: |
+        Ατομικό `UPDATE … WHERE status = 'OPEN' AND assignee IS NULL`
+        (ADR-009). Αν δύο agents πατήσουν μαζί, ο δεύτερος παίρνει `409` με
+        `code: ALREADY_CLAIMED`.
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/assign:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: assignTicket
+      summary: Ανάθεση ή επανανάθεση από supervisor (FR-26)
+      description: Από `OPEN` γίνεται `IN_PROGRESS`· σε `IN_PROGRESS`, `PENDING` ή `RESOLVED` αλλάζει μόνο ο agent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+            example:
+              agentId: u-117
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/release:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: releaseTicket
+      summary: Αποδέσμευση — IN_PROGRESS → OPEN
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/request-info:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: requestInfo
+      summary: Αίτημα πληροφοριών — IN_PROGRESS → PENDING
+      description: Η ερώτηση γίνεται δημόσιο σχόλιο και στέλνεται email στον πελάτη (FR-31).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentedActionRequest'
+            example:
+              comment: Μπορείτε να μας στείλετε το ακριβές μήνυμα λάθους;
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/resolve:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: resolveTicket
+      summary: Επίλυση — IN_PROGRESS → RESOLVED (σχόλιο υποχρεωτικό)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentedActionRequest'
+            example:
+              comment: Ο SMTP server είχε λήξει το πιστοποιητικό· ανανεώθηκε.
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/confirm:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: confirmResolution
+      summary: Επιβεβαίωση από τον πελάτη — RESOLVED → CLOSED
+      description: |
+        Μόνο ο **δημιουργός** του ticket (§2, FR-28)· άλλος πελάτης του ίδιου
+        οργανισμού παίρνει `403`. Μετά τη λήξη των 7 ημερών (§5.2) το ticket
+        θεωρείται `CLOSED`, ακόμη κι αν δεν έχει τρέξει η εργασία: `409`.
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/reopen:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    post:
+      tags: [Transitions]
+      operationId: reopenTicket
+      summary: «Δεν λύθηκε» — RESOLVED → IN_PROGRESS (εντός 7 ημερών)
+      description: |
+        Μόνο ο **δημιουργός** του ticket (§2, FR-28)· άλλος πελάτης του ίδιου
+        οργανισμού παίρνει `403`. Αν το ticket δεν έχει ανατεθειμένο agent,
+        γίνεται `OPEN` (BR-17). Οι 7 ημέρες λήγουν στις 24:00 ώρα Ελλάδας της
+        7ης ημέρας μετά την επίλυση (§5.2)· μετά τη λήξη, `409`, ακόμη κι αν
+        δεν έχει τρέξει η εργασία του αυτόματου κλεισίματος.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentedActionRequest'
+            example:
+              comment: Το πρόβλημα εμφανίστηκε ξανά σήμερα το πρωί.
+      responses:
+        '200':
+          $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /tickets/{number}/comments:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    get:
+      tags: [Comments]
+      operationId: listComments
+      summary: Σχόλια του ticket (FR-23, FR-24)
+      description: Ο πελάτης και το API key (IF-02) παίρνουν **μόνο** τα δημόσια· οι εσωτερικές σημειώσεις φιλτράρονται στον server.
+      security:
+        - bearerAuth: []
+        - apiKey: []
+      responses:
+        '200':
+          description: Τα σχόλια, με χρονολογική σειρά
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+              example:
+                - id: c-901
+                  author: Νίκος Π.
+                  body: Μπορείτε να μας στείλετε το ακριβές μήνυμα λάθους;
+                  visibility: PUBLIC
+                  createdAt: '2026-12-02T08:40:12Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags: [Comments]
+      operationId: addComment
+      summary: Νέο σχόλιο ή εσωτερική σημείωση
+      description: |
+        Δημόσιο σχόλιο γράφει **κάθε** πελάτης του οργανισμού του ticket,
+        όχι μόνο ο δημιουργός (§2, FR-23). Αν γράψει πελάτης σε ticket
+        `PENDING`, το ticket γίνεται αυτόματα `IN_PROGRESS` (§5.2), ή `OPEN`
+        αν δεν έχει ανατεθειμένο agent (BR-17), και ειδοποιείται ο agent ή η
+        ομάδα (FR-32).
+        `INTERNAL` επιτρέπεται μόνο σε agent και supervisor (FR-24). Σε
+        `CLOSED` ticket απαντά `409` (BR-02)· το ίδιο σχόλιο πελάτη μετά τη λήξη
+        της προθεσμίας της §5.2, ακόμη κι αν δεν έχει τρέξει η εργασία. Η κεφαλίδα `Idempotency-Key`
+        προστατεύει από διπλό σχόλιο, που δεν θα διορθωνόταν ποτέ (BR-07, BR-08).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+            example:
+              body: Μάλλον φταίει ο SMTP· έλεγξε το πιστοποιητικό.
+              visibility: INTERNAL
+      responses:
+        '201':
+          description: Δημιουργήθηκε
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+              example:
+                id: c-902
+                author: Νίκος Π.
+                body: Μάλλον φταίει ο SMTP· έλεγξε το πιστοποιητικό.
+                visibility: INTERNAL
+                createdAt: '2026-12-02T08:41:30Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/IdempotencyMismatch'
+
+  /tickets/{number}/events:
+    parameters:
+      - $ref: '#/components/parameters/TicketNumber'
+    get:
+      tags: [History]
+      operationId: listTicketEvents
+      summary: Ιστορικό του ticket (FR-60, FR-61)
+      description: Μόνο για το προσωπικό· ο πελάτης παίρνει `404`. Δεν υπάρχει endpoint αλλαγής ή διαγραφής.
+      responses:
+        '200':
+          description: Τα γεγονότα, με χρονολογική σειρά
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TicketEvent'
+              example:
+                - type: STATUS_CHANGED
+                  oldValue: OPEN
+                  newValue: IN_PROGRESS
+                  actor: Νίκος Π.
+                  occurredAt: '2026-12-02T08:31:40Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Κλειδί ανά οργανισμό, για εξωτερικά συστήματα (IF-02)
+
+  parameters:
+    TicketNumber:
+      name: number
+      in: path
+      required: true
+      description: Ο αναγνώσιμος αριθμός του ticket (FR-11)· το εσωτερικό id της βάσης δεν εκτίθεται
+      schema:
+        type: string
+        pattern: '^HD-\d{4}-\d{5}$'
+      example: HD-2026-00042
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID που φτιάχνει ο client μία φορά ανά φόρμα ή ανά σχόλιο (ADR-007)
+      schema:
+        type: string
+        format: uuid
+      example: 3f1c9a52-7e0b-4d2f-9a41-0c6b2f8e1d77
+    Page:
+      name: page
+      in: query
+      description: Αριθμός σελίδας, από 0
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      description: Αποτελέσματα ανά σελίδα
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    TicketStatus:
+      type: string
+      description: Οι καταστάσεις της §5.1, με τα ίδια ονόματα όπως στο Π4 και το Π7
+      enum: [OPEN, IN_PROGRESS, PENDING, RESOLVED, CLOSED]
+    Category:
+      type: string
+      enum: [TECHNICAL, BILLING, ACCOUNT]
+    Priority:
+      type: string
+      enum: [LOW, NORMAL, HIGH, URGENT]
+    Visibility:
+      type: string
+      enum: [PUBLIC, INTERNAL]
+
+    CreateTicketRequest:
+      type: object
+      required: [title, description, category]
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 120
+          description: Χωρίς τα κενά στην αρχή και στο τέλος· χαρακτήρες Unicode (FR-10).
+        description:
+          type: string
+          minLength: 10
+          maxLength: 5000
+          description: Χωρίς τα κενά στην αρχή και στο τέλος· χαρακτήρες Unicode (FR-10).
+        category:
+          $ref: '#/components/schemas/Category'
+        priority:
+          allOf:
+            - $ref: '#/components/schemas/Priority'
+          default: NORMAL
+        requesterEmail:
+          type: string
+          format: email
+          maxLength: 254
+          description: |
+            Ο πελάτης-δημιουργός (FR-16). **Υποχρεωτικό** με API key, και πρέπει
+            να είναι ενεργός πελάτης του οργανισμού του key· αλλιώς `400` με
+            λάθος στο πεδίο. **Δεν** στέλνεται με bearer token: δημιουργός είναι
+            ο συνδεδεμένος πελάτης, και η τιμή απορρίπτεται με `400`.
+          example: maria@alfa.example.gr
+
+    ChangePriorityRequest:
+      type: object
+      required: [priority, reason]
+      additionalProperties: false
+      properties:
+        priority:
+          $ref: '#/components/schemas/Priority'
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 1000
+
+    AssignRequest:
+      type: object
+      required: [agentId]
+      additionalProperties: false
+      properties:
+        agentId:
+          type: string
+
+    CommentedActionRequest:
+      type: object
+      required: [comment]
+      additionalProperties: false
+      properties:
+        comment:
+          type: string
+          minLength: 1
+          maxLength: 5000
+
+    CommentRequest:
+      type: object
+      required: [body]
+      additionalProperties: false
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        visibility:
+          allOf:
+            - $ref: '#/components/schemas/Visibility'
+          default: PUBLIC
+
+    UserRef:
+      description: Αναφορά σε χρήστη· null όταν δεν υπάρχει (π.χ. assignee σε OPEN, BR-03). Στο 3.0 το nullable μπαίνει εδώ, γιατί δεν επιτρέπεται δίπλα σε $ref.
+      type: object
+      nullable: true
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: Το όνομα του χρήστη· «Διαγραμμένος χρήστης» αν έχει ανωνυμοποιηθεί (FR-62).
+
+    TicketSummary:
+      type: object
+      required: [number, title, category, priority, status, updatedAt]
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        assignee:
+          $ref: '#/components/schemas/UserRef'
+        updatedAt:
+          type: string
+          format: date-time
+
+    Ticket:
+      type: object
+      required: [number, title, description, category, priority, status, organization, team, escalated, createdAt, updatedAt]
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        organization:
+          type: string
+        team:
+          type: string
+        assignee:
+          $ref: '#/components/schemas/UserRef'
+        escalated:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TicketPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketSummary'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+
+    Comment:
+      type: object
+      required: [id, author, body, visibility, createdAt]
+      properties:
+        id:
+          type: string
+        author:
+          type: string
+          description: Το όνομα του συντάκτη· «Διαγραμμένος χρήστης» αν έχει ανωνυμοποιηθεί (FR-62).
+        body:
+          type: string
+          description: 'Το κείμενο· «[αφαιρέθηκε: αίτημα διαγραφής]» αν αποκρύφθηκε (FR-62, BR-07).'
+        visibility:
+          $ref: '#/components/schemas/Visibility'
+        createdAt:
+          type: string
+          format: date-time
+
+    TicketEvent:
+      type: object
+      required: [type, actor, occurredAt]
+      properties:
+        type:
+          type: string
+          enum: [CREATED, STATUS_CHANGED, ASSIGNED, PRIORITY_CHANGED]
+        oldValue:
+          type: string
+          nullable: true
+        newValue:
+          type: string
+          nullable: true
+        actor:
+          type: string
+          description: Όνομα χρήστη, ή «σύστημα» για τα αυτόματα κλεισίματα
+        occurredAt:
+          type: string
+          format: date-time
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details, με επέκταση `code`
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          description: Σταθερός κωδικός για τον client (π.χ. για μήνυμα στο UI)
+          enum: [VALIDATION_FAILED, NOT_FOUND, FORBIDDEN, INVALID_TRANSITION, ALREADY_CLAIMED, TICKET_CLOSED, CONCURRENT_MODIFICATION, IDEMPOTENCY_MISMATCH, UNAUTHORIZED, RATE_LIMITED]
+        errors:
+          type: array
+          description: Λάθη ανά πεδίο (μόνο στο 400)
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    TicketUpdated:
+      description: Η ενέργεια έγινε· επιστρέφεται το ticket όπως είναι τώρα
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Ticket'
+    ValidationError:
+      description: Λάθος δεδομένα
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://helpdesk.example.gr/problems/validation
+            title: Λάθος δεδομένα
+            status: 400
+            code: VALIDATION_FAILED
+            errors:
+              - field: title
+                message: Ο τίτλος πρέπει να έχει τουλάχιστον 5 χαρακτήρες
+    Unauthorized:
+      description: Χωρίς ή με άκυρο token / API key
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://helpdesk.example.gr/problems/unauthorized
+            title: Απαιτείται σύνδεση
+            status: 401
+            code: UNAUTHORIZED
+    Forbidden:
+      description: Ο ρόλος δεν επιτρέπει την ενέργεια (FR-02)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://helpdesk.example.gr/problems/forbidden
+            title: Δεν επιτρέπεται
+            status: 403
+            code: FORBIDDEN
+            detail: Μόνο ο supervisor της ομάδας αναθέτει tickets.
+    NotFound:
+      description: Δεν υπάρχει, ή ανήκει σε άλλο οργανισμό (NFR-09)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://helpdesk.example.gr/problems/not-found
+            title: Το ticket δεν βρέθηκε
+            status: 404
+            code: NOT_FOUND
+            instance: /api/v1/tickets/HD-2026-00057
+    Conflict:
+      description: Η ενέργεια δεν επιτρέπεται στην τρέχουσα κατάσταση (§5.2, BR-02), το πρόλαβε άλλος, ή το ticket άλλαξε στο μεταξύ
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            invalidTransition:
+              summary: Μετάβαση εκτός πίνακα §5.2
+              value:
+                type: https://helpdesk.example.gr/problems/invalid-transition
+                title: Μη επιτρεπτή μετάβαση
+                status: 409
+                code: INVALID_TRANSITION
+                detail: Το ticket είναι OPEN· η επίλυση γίνεται μόνο από IN_PROGRESS.
+            alreadyClaimed:
+              summary: Ταυτόχρονη ανάληψη
+              value:
+                type: https://helpdesk.example.gr/problems/already-claimed
+                title: Το ticket το ανέλαβε ήδη άλλος
+                status: 409
+                code: ALREADY_CLAIMED
+            concurrentModification:
+              summary: Το ticket άλλαξε στο μεταξύ (optimistic locking)
+              value:
+                type: https://helpdesk.example.gr/problems/concurrent-modification
+                title: Το ticket άλλαξε στο μεταξύ
+                status: 409
+                code: CONCURRENT_MODIFICATION
+                detail: Ξαναφορτώστε το ticket και δοκιμάστε ξανά.
+    IdempotencyMismatch:
+      description: Ίδιο Idempotency-Key με διαφορετικό περιεχόμενο (ADR-007)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://helpdesk.example.gr/problems/idempotency-mismatch
+            title: Το κλειδί χρησιμοποιήθηκε με άλλο περιεχόμενο
+            status: 422
+            code: IDEMPOTENCY_MISMATCH
+    TooManyRequests:
+      description: Πάνω από 60 αιτήματα ανά λεπτό με το ίδιο API key (NFR-20)
+      headers:
+        Retry-After:
+          description: Σε πόσα δευτερόλεπτα μπορεί να ξαναδοκιμάσει ο client
+          schema:
+            type: integer
+          example: 18
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://helpdesk.example.gr/problems/rate-limited
+            title: Πάρα πολλά αιτήματα
+            status: 429
+            code: RATE_LIMITED
+            detail: Το όριο είναι 60 αιτήματα ανά λεπτό ανά API key.

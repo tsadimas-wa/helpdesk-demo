@@ -1,0 +1,59 @@
+@startuml helpdesk-seq-resolve
+' Helpdesk — sequence diagram: αλλαγή κατάστασης (επίλυση) με 403/404/409 (Π6)
+' Ο κανόνας της μετάβασης ελέγχεται στο domain (Ticket), όχι στον controller
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 300
+hide footbox
+autonumber
+
+actor "Agent" as agent
+participant "Web App\n(C2)" as ui
+participant ":TicketController" as ctl
+participant ":TicketService" as svc
+participant ":TicketRepository" as repo
+participant ":AccessPolicy" as acl
+participant "t:Ticket" as t
+participant ":IHistory" as hist
+participant ":OutboxRepository" as outbox
+
+agent -> ui : «Επίλυση…» + σχόλιο
+ui -> ctl : POST …/HD-2026-00042/resolve
+activate ctl
+ctl -> svc : resolve(number, comment, user)
+activate svc
+svc -> repo : findByNumber(number)
+break δεν υπάρχει ή άλλος οργανισμός (NFR-09)
+  svc --> ctl : TicketNotFoundException
+  ctl --> ui : 404
+end
+svc -> acl : canHandle(t, user)
+break όχι agent της ομάδας (FR-02, BR-04)
+  svc --> ctl : ForbiddenException
+  ctl --> ui : 403
+end
+group transaction
+  svc -> t : resolve(now)
+  activate t
+  t -> t : canMoveTo(RESOLVED)?
+  break εκτός πίνακα §5.2
+    t --> svc : InvalidTransitionException
+    svc --> ctl : InvalidTransitionException
+    ctl --> ui : 409 INVALID_TRANSITION
+  end
+  deactivate t
+  svc -> repo : save(t): … WHERE version = 7
+  break άλλος άλλαξε το ticket στο μεταξύ (@Version)
+    svc --> ctl : OptimisticLockException
+    ctl --> ui : 409 CONCURRENT_MODIFICATION
+  end
+  svc -> hist : record(StatusChanged + σχόλιο)
+  svc -> outbox : add(TicketStatusChanged)
+end
+svc --> ctl : t
+ctl --> ui : 200 Ticket {status: RESOLVED}
+deactivate svc
+deactivate ctl
+@enduml

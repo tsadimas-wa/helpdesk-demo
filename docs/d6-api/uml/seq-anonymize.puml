@@ -1,0 +1,43 @@
+@startuml helpdesk-seq-anonymize
+' Helpdesk — sequence diagram: ανωνυμοποίηση χρήστη (Π8, CR-01, FR-62, ADR-019)
+' Το μητρώο γράφεται ΠΡΙΝ από κάθε αλλαγή στη βάση· το History δεν τροποποιείται, μόνο προσθέτει
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 260
+hide footbox
+autonumber
+
+actor "Admin" as admin
+participant "Web App\n(διαχείριση χρηστών)" as ui
+participant ":UserLifecycle" as life
+participant ":ErasureRegister" as reg
+participant "u:User" as u
+participant "Tickets\n(δημόσιο API)" as tickets
+participant ":IHistory" as hist
+
+admin -> ui : «Ανωνυμοποίηση…» + αριθμός DPO + email
+ui -> life : anonymize(userId, dpoRef)
+activate life
+opt ο χρήστης είναι ενεργός
+  life -> life : deactivate(userId)\n(FR-04, BR-17, BR-18)
+end
+life -> reg : append(userId, now, dpoRef)
+break το μητρώο δεν απαντά
+  life --> ui : σφάλμα· καμία αλλαγή
+end
+group transaction
+  life -> u : anonymize()
+  note right of u : «Διαγραμμένος χρήστης»\ndeleted-<id>@invalid, χωρίς κωδικό
+  life -> hist : record(ANONYMIZED, dpoRef)\nσε κάθε ticket του
+end
+life -> tickets : deleteAttachmentsOf(userId)
+life --> ui : ολοκληρώθηκε
+deactivate life
+loop για κάθε κείμενο που υπέδειξε ο DPO
+  admin -> ui : «Απόκρυψη…» + αριθμός DPO
+  ui -> tickets : redact(commentId, dpoRef)
+  tickets -> hist : record(REDACTED, dpoRef)
+end
+@enduml

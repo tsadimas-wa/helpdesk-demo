@@ -1,0 +1,38 @@
+@startuml helpdesk-seq-claim
+' Helpdesk — sequence diagram: δύο agents πατούν μαζί «Ανάληψη» (Π6, προαιρετικό τέταρτο)
+' Ατομικό UPDATE με συνθήκη (ADR-009): η βάση αποφασίζει ποιος πρόλαβε
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+hide footbox
+autonumber
+
+actor "Agent Α" as a
+actor "Agent Β" as b
+participant ":TicketController" as ctl
+participant ":TicketService" as svc
+participant ":TicketRepository" as repo
+database "PostgreSQL" as db
+
+par
+  a -> ctl : POST …/HD-2026-00042/claim
+  ctl -> svc : claim(number, A)
+  svc -> repo : claimIfOpen(number, A)
+  repo -> db : UPDATE ticket SET status='IN_PROGRESS', assignee=A\nWHERE number=? AND status='OPEN'\nAND assignee IS NULL
+  db --> repo : 1 γραμμή
+  repo --> svc : 1
+  svc --> ctl : ticket (assignee = A)
+  ctl --> a : 200 OK
+else
+  b -> ctl : POST …/HD-2026-00042/claim
+  ctl -> svc : claim(number, B)
+  svc -> repo : claimIfOpen(number, B)
+  repo -> db : UPDATE … WHERE … status='OPEN' AND assignee IS NULL
+  db --> repo : 0 γραμμές
+  repo --> svc : 0
+  svc --> ctl : AlreadyClaimedException
+  ctl --> b : 409 ALREADY_CLAIMED
+end
+@enduml

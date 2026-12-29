@@ -1,0 +1,71 @@
+@startuml helpdesk-seq-create
+' Helpdesk — sequence diagram: δημιουργία ticket με ειδοποίηση email (Π6)
+' Σύγχρονα ως το 201· το email ασύγχρονα, μέσω outbox και RabbitMQ (ADR-002, ADR-004, ADR-006, ADR-007)
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 170
+hide footbox
+autonumber
+
+actor "Πελάτης" as cust
+participant "Web App\n(P2)" as ui
+participant ":TicketController" as ctl
+participant ":TicketService" as svc
+participant ":TicketRepository" as repo
+participant ":IHistory" as hist
+participant ":OutboxRepository" as outbox
+database "PostgreSQL" as db
+participant ":OutboxRelay" as relay
+queue "RabbitMQ" as mq
+participant ":NotificationWorker" as worker
+participant "SMTP" as smtp
+
+cust -> ui : «Υποβολή ticket»
+ui -> ctl : POST /tickets\nIdempotency-Key: 3f1c…
+activate ctl
+ctl -> svc : create(cmd, user)
+activate svc
+svc -> db : SELECT idempotency_key\nWHERE key = 3f1c…
+alt γνωστό κλειδί (επανάληψη)
+  svc --> ctl : αποθηκευμένη απάντηση
+  ctl --> ui : 201 Created (η ίδια), χωρίς νέο ticket
+else νέο κλειδί
+  group transaction
+    svc -> repo : save(Ticket.open(...))
+    repo -> db : INSERT ticket
+    svc -> hist : record(TicketCreated)
+    hist -> db : INSERT ticket_event
+    svc -> outbox : add(TicketCreated)
+    outbox -> db : INSERT outbox
+    svc -> db : INSERT idempotency_key + απάντηση\n(PRIMARY KEY· σύγκρουση → rollback)
+  end
+  svc --> ctl : ticket HD-2026-00042
+  ctl --> ui : 201 Created\nLocation: …/HD-2026-00042
+end
+deactivate svc
+deactivate ctl
+ui --> cust : P3 «Δημιουργήθηκε»
+
+newpage
+...
+relay -> db : SELECT νέα από outbox
+relay ->> mq : publish TicketCreated\n{event_id, number, email, lang}
+relay -> db : UPDATE outbox\nSET published
+mq ->> worker : deliver
+activate worker
+worker -> worker : event_id ήδη\nστα processed_events;
+alt όχι: νέο event
+  worker -> smtp : αποστολή email (FR-30)
+  worker -> worker : INSERT event_id\nστα processed_events
+  worker ->> mq : ack
+else ναι: διπλό
+  worker ->> mq : ack, χωρίς email
+end
+deactivate worker
+note over worker, smtp
+  SMTP κάτω: χωρίς ack → retry
+  1΄, 5΄, 30΄… έως 24 h, μετά DLQ (NFR-06)
+end note
+@enduml

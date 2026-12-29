@@ -1,0 +1,30 @@
+@startuml helpdesk-components
+' Helpdesk — UML Component Diagram (black-box)
+' Τα ίδια containers με το C4 Επίπεδο 2, τώρα με ρητά interfaces (συμβόλαια).
+title Helpdesk — UML Component Diagram (black-box)
+skinparam componentStyle uml2
+
+component "Web App" as web
+component "API Application" as api
+component "Notification Worker" as worker
+component "Message Broker" as mq
+
+interface "Tickets REST API" as rest
+interface "Event Bus" as bus
+interface "SMTP" as smtp
+
+' provided interface: συνεχής γραμμή από το component στο interface (το «μπαλάκι»)
+' required interface: διακεκομμένο βέλος <<use>> προς το interface
+' (το right/left/up/down βοηθά μόνο τη διάταξη)
+web .right.> rest : <<use>>
+api -left- rest
+api .down.> bus : <<use>>
+mq -left- bus
+worker .up.> bus : <<use>>
+worker .down.> smtp : <<use>>
+
+note bottom of smtp
+  Εξωτερικό (IF-01, C-02):
+  το παρέχει ο εταιρικός SMTP
+end note
+@enduml

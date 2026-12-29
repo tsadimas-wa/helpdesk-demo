@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_erasure" targetNamespace="http://uniwa.gr/helpdesk/bpmn">
+  <bpmn:collaboration id="Collab_erasure">
+    <bpmn:participant id="P_company" name="Εταιρεία — Αίτημα διαγραφής (FR-62)" processRef="Proc_erasure" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_erasure" name="Αίτημα διαγραφής" isExecutable="false">
+    <bpmn:laneSet id="LS">
+      <bpmn:lane id="L_dpo" name="DPO">
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_verify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_deny</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_deny</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_mark</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_deadline</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_admin" name="Admin">
+        <bpmn:flowNodeRef>T_anon</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_red</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_sys" name="Σύστημα">
+        <bpmn:flowNodeRef>T_reg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_do</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S" name="Αίτημα διαγραφής από το πρόσωπο">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="S_def" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_verify" name="Επαλήθευση ταυτότητας">
+      <bpmn:documentation>GDPR άρθρα 12 και 17</bpmn:documentation>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_ok" name="Εγκρίνεται;">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="T_deny" name="Αιτιολογημένη απάντηση">
+      <bpmn:documentation>GDPR άρθρο 12, παρ. 4</bpmn:documentation>
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_deny" name="Απορρίφθηκε">
+      <bpmn:incoming>f5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_mark" name="Υπόδειξη κειμένων για απόκρυψη">
+      <bpmn:documentation>FR-62</bpmn:documentation>
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_anon" name="Ανωνυμοποίηση χρήστη">
+      <bpmn:documentation>FR-62, με τον αριθμό έγκρισης του DPO</bpmn:documentation>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_reg" name="Εγγραφή στο μητρώο">
+      <bpmn:documentation>ADR-019, NFR-21: πριν από την ανωνυμοποίηση</bpmn:documentation>
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_do" name="Ανωνυμοποίηση">
+      <bpmn:documentation>FR-62, FR-61</bpmn:documentation>
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_red" name="Απόκρυψη κειμένων">
+      <bpmn:documentation>FR-62: όσα υπέδειξε ο DPO</bpmn:documentation>
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E_ok" name="Επιβεβαίωση στον DPO">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:messageEventDefinition id="E_ok_def" />
+    </bpmn:endEvent>
+    <bpmn:subProcess id="SP_deadline" name="Προθεσμία ενός μήνα" triggeredByEvent="true">
+      <bpmn:documentation>GDPR άρθρο 12, παρ. 3: απάντηση εντός μηνός. Δεν διακόπτει τη διεργασία.</bpmn:documentation>
+      <bpmn:startEvent id="SP_S" name="25 ημέρες από το αίτημα" isInterrupting="false">
+        <bpmn:outgoing>sf1</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="SP_S_def"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P25D</bpmn:timeDuration></bpmn:timerEventDefinition>
+      </bpmn:startEvent>
+      <bpmn:sendTask id="SP_T" name="Ειδοποίηση DPO: 5 ημέρες">
+        <bpmn:incoming>sf1</bpmn:incoming>
+        <bpmn:outgoing>sf2</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="SP_E"><bpmn:incoming>sf2</bpmn:incoming></bpmn:endEvent>
+      <bpmn:sequenceFlow id="sf1" sourceRef="SP_S" targetRef="SP_T" />
+      <bpmn:sequenceFlow id="sf2" sourceRef="SP_T" targetRef="SP_E" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="f1" sourceRef="S" targetRef="T_verify" />
+    <bpmn:sequenceFlow id="f2" sourceRef="T_verify" targetRef="G_ok" />
+    <bpmn:sequenceFlow id="f3" name="ναι" sourceRef="G_ok" targetRef="T_mark" />
+    <bpmn:sequenceFlow id="f4" name="όχι" sourceRef="G_ok" targetRef="T_deny" />
+    <bpmn:sequenceFlow id="f5" sourceRef="T_deny" targetRef="E_deny" />
+    <bpmn:sequenceFlow id="f6" sourceRef="T_mark" targetRef="T_anon" />
+    <bpmn:sequenceFlow id="f7" sourceRef="T_anon" targetRef="T_reg" />
+    <bpmn:sequenceFlow id="f8" sourceRef="T_reg" targetRef="T_do" />
+    <bpmn:sequenceFlow id="f9" sourceRef="T_do" targetRef="T_red" />
+    <bpmn:sequenceFlow id="f10" sourceRef="T_red" targetRef="E_ok" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag"><bpmndi:BPMNPlane id="Plane" bpmnElement="Collab_erasure">
+    <bpmndi:BPMNShape id="P_company_di" bpmnElement="P_company" isHorizontal="true"><dc:Bounds x="100" y="80" width="1240" height="560" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_dpo_di" bpmnElement="L_dpo" isHorizontal="true"><dc:Bounds x="130" y="80" width="1210" height="300" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_admin_di" bpmnElement="L_admin" isHorizontal="true"><dc:Bounds x="130" y="380" width="1210" height="130" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_sys_di" bpmnElement="L_sys" isHorizontal="true"><dc:Bounds x="130" y="510" width="1210" height="130" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="S_di" bpmnElement="S"><dc:Bounds x="180" y="142" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="153" y="182" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_verify_di" bpmnElement="T_verify"><dc:Bounds x="270" y="125" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="G_ok_di" bpmnElement="G_ok" isMarkerVisible="true"><dc:Bounds x="430" y="135" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="425" y="115" width="60" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_deny_di" bpmnElement="T_deny"><dc:Bounds x="540" y="280" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_deny_di" bpmnElement="E_deny"><dc:Bounds x="700" y="297" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="673" y="337" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_mark_di" bpmnElement="T_mark"><dc:Bounds x="540" y="125" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_anon_di" bpmnElement="T_anon"><dc:Bounds x="540" y="410" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_reg_di" bpmnElement="T_reg"><dc:Bounds x="700" y="540" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_do_di" bpmnElement="T_do"><dc:Bounds x="860" y="540" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_red_di" bpmnElement="T_red"><dc:Bounds x="1010" y="410" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_ok_di" bpmnElement="E_ok"><dc:Bounds x="1200" y="557" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1173" y="597" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SP_deadline_di" bpmnElement="SP_deadline" isExpanded="true"><dc:Bounds x="800" y="110" width="400" height="160" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SP_S_di" bpmnElement="SP_S"><dc:Bounds x="840" y="172" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="813" y="212" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SP_T_di" bpmnElement="SP_T"><dc:Bounds x="940" y="155" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SP_E_di" bpmnElement="SP_E"><dc:Bounds x="1110" y="172" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="216" y="160" /><di:waypoint x="270" y="160" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="380" y="160" /><di:waypoint x="430" y="160" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="480" y="160" /><di:waypoint x="540" y="160" /><bpmndi:BPMNLabel><dc:Bounds x="495" y="142" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="455" y="185" /><di:waypoint x="455" y="315" /><di:waypoint x="540" y="315" /><bpmndi:BPMNLabel><dc:Bounds x="462" y="240" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="650" y="315" /><di:waypoint x="700" y="315" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="650" y="160" /><di:waypoint x="675" y="160" /><di:waypoint x="675" y="230" /><di:waypoint x="500" y="230" /><di:waypoint x="500" y="445" /><di:waypoint x="540" y="445" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="650" y="445" /><di:waypoint x="755" y="445" /><di:waypoint x="755" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="810" y="575" /><di:waypoint x="860" y="575" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="970" y="575" /><di:waypoint x="990" y="575" /><di:waypoint x="990" y="445" /><di:waypoint x="1010" y="445" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="1120" y="445" /><di:waypoint x="1218" y="445" /><di:waypoint x="1218" y="557" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="sf1_di" bpmnElement="sf1"><di:waypoint x="876" y="190" /><di:waypoint x="940" y="190" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="sf2_di" bpmnElement="sf2"><di:waypoint x="1050" y="190" /><di:waypoint x="1110" y="190" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

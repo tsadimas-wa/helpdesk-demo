@@ -1,0 +1,36 @@
+@startuml helpdesk-state-ticket
+' Helpdesk — state machine του ticket (Π7): ένα βέλος για κάθε γραμμή της §5.2 (προδιαγραφή 2.14)
+' Οι προθεσμίες λήγουν στις 24:00 ώρα Ελλάδας της 7ης/14ης ημέρας (§5.2)
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam state {
+  BackgroundColor #dde9f7
+  BorderColor #3a7bc8
+}
+hide empty description
+
+[*] --> Open : δημιουργία (FR-10)
+
+Open --> InProgress : claim (FR-21) / assign (FR-26)
+InProgress --> Pending : requestInfo
+Pending --> InProgress : απάντηση πελάτη [έχει agent]
+Pending --> Open : απάντηση πελάτη [χωρίς agent] (BR-17)
+InProgress --> Resolved : resolve [σχόλιο]
+InProgress --> Open : release / απενεργοποίηση agent (BR-17)
+Resolved --> InProgress : reopen [σχόλιο, εντός 7 ημερών, έχει agent] (FR-28)
+Resolved --> Open : reopen [σχόλιο, εντός 7 ημερών, χωρίς agent] (BR-17)
+Resolved --> Closed : confirm (FR-28)
+Resolved --> Closed : after(λήξη 7 ημερών)
+Pending --> Closed : after(λήξη 14 ημερών) (BR-16)
+
+Closed --> [*]
+
+state "In Progress" as InProgress
+note right of Closed
+  BR-02: δεν τροποποιείται από χρήστες,
+  κανένα σχόλιο. Εξαίρεση: FR-62, FR-63.
+  Κάθε μετάβαση που δεν υπάρχει
+  εδώ απορρίπτεται (409).
+end note
+@enduml

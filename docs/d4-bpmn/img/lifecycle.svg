@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1200 600" width="1200" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="bpmn-helpdesk-lifecycle-dd-title bpmn-helpdesk-lifecycle-dd-desc">
+<title id="bpmn-helpdesk-lifecycle-dd-title">Η διεργασία υποστήριξης του Helpdesk σε BPMN</title>
+<desc id="bpmn-helpdesk-lifecycle-dd-desc">Pool με τρεις λωρίδες: Πελάτης, Σύστημα, Agent. Ο πελάτης δημιουργεί ticket· το σύστημα το αριθμεί, το δρομολογεί και στέλνει email. Ο agent το αναλαμβάνει και δουλεύει. Η πύλη Επόμενο βήμα στέλνει το token σε αίτημα πληροφοριών (Pending), σε επίλυση (Resolved) ή πίσω στην ουρά. Η αναμονή του πελάτη έχει interrupting timer 14 ημερών και, νέο στην έκδοση 2.8, non-interrupting timer 10 ημερών για υπενθύμιση. Η επιβεβαίωση επίλυσης έχει timer 7 ημερών· reopen επιστρέφει στην εργασία.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+<marker id="arrow-start" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f4e8c"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e6b2e"/></marker>
+<marker id="seq" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#333333"/></marker>
+<marker id="seq-new" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#2e6b2e"/></marker>
+<marker id="seq-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#d64545"/></marker>
+<marker id="msg-end" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><polygon points="1 1, 11 5, 1 9" fill="#ffffff" stroke="#555555" stroke-width="1.2"/></marker>
+<marker id="msg-start" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><circle cx="5" cy="5" r="3.5" fill="#ffffff" stroke="#555555" stroke-width="1.2"/></marker>
+<marker id="assoc" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><polyline points="1 1, 9 5, 1 9" fill="none" stroke="#555555" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g id="arrows">
+<rect x="16" y="16" width="1168" height="584" fill="#ffffff" stroke="#222222" stroke-width="1.3"/>
+<line x1="44" y1="16" x2="44" y2="600" stroke="#222222" stroke-width="1.1"/>
+<text x="35" y="308" transform="rotate(-90 35 308)" fill="#222222" font-size="14" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Helpdesk</text>
+<line x1="68" y1="16" x2="68" y2="186" stroke="#222222" stroke-width="0.8"/>
+<text x="60.5" y="101" transform="rotate(-90 60.5 101)" fill="#222222" font-size="13" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Πελάτης</text>
+<line x1="44" y1="186" x2="1184" y2="186" stroke="#222222" stroke-width="1"/>
+<line x1="68" y1="186" x2="68" y2="366" stroke="#222222" stroke-width="0.8"/>
+<text x="60.5" y="276" transform="rotate(-90 60.5 276)" fill="#222222" font-size="13" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Σύστημα</text>
+<line x1="44" y1="366" x2="1184" y2="366" stroke="#222222" stroke-width="1"/>
+<line x1="68" y1="366" x2="68" y2="600" stroke="#222222" stroke-width="0.8"/>
+<text x="60.5" y="483" transform="rotate(-90 60.5 483)" fill="#222222" font-size="13" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Agent</text>
+<path d="M111,120 L126,120" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M186,148 L186,258" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M246,286 L262,286" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M312,314 L312,443" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M331,462 L350,462" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M478,462 L491,462" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M529,462 L550,462" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M678,462 L701,462" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M720,443 L720,408 Q720,400 728,400 L740,400" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M739,462 L790,462" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M918,462 L942,462 Q950,462 950,454 L950,128 Q950,120 958,120 L974,120" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M720,481 L720,548 Q720,556 712,556 L320,556 Q312,556 312,548 L312,481" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<line x1="726" y1="489" x2="714" y2="495" stroke="#333333" stroke-width="1.3"/>
+<path d="M813,382 L813,148" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M744,120 L529,120" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M510,139 L510,443" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M768,163 L768,322 Q768,330 760,330 L724,330" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M596,330 L572,330" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M884,163 L884,236" fill="none" stroke="#2e6b2e" stroke-width="1.3" marker-end="url(#seq-new)"/>
+<path d="M1114,120 L1131,120" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M1150,101 L1150,44 Q1150,36 1142,36 L518,36 Q510,36 510,44 L510,101" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M1094,163 L1094,222 Q1094,230 1086,230 L1092,230 Q1084,230 1084,238 L1084,241" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M1150,139 L1150,252 Q1150,260 1142,260 L1103,260" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M1084,279 L1084,296" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M1024,318 L1000,318" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+</g>
+<g id="labels">
+<rect x="160" y="318" width="52" height="14" rx="2" fill="#ffffff"/><text x="186" y="329" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">→ Open</text>
+<rect x="364" y="494" width="100" height="14" rx="2" fill="#ffffff"/><text x="414" y="505" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">→ In Progress</text>
+<rect x="612" y="496" width="100" height="14" rx="2" fill="#ffffff"/><text x="662" y="507" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Επόμενο βήμα;</text>
+<rect x="616" y="404" width="88" height="14" rx="2" fill="#ffffff"/><text x="660" y="415" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">πληροφορίες</text>
+<rect x="846" y="420" width="76" height="14" rx="2" fill="#ffffff"/><text x="884" y="431" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">→ Pending</text>
+<rect x="738" y="468" width="52" height="14" rx="2" fill="#ffffff"/><text x="764" y="479" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">λύθηκε</text>
+<rect x="814" y="494" width="80" height="14" rx="2" fill="#ffffff"/><text x="854" y="505" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">→ Resolved</text>
+<rect x="362" y="560" width="308" height="14" rx="2" fill="#ffffff"/><text x="516" y="571" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">αποδέσμευση ή μεταφορά σε άλλη ομάδα → Open</text>
+<rect x="558" y="100" width="164" height="14" rx="2" fill="#ffffff"/><text x="640" y="111" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">απάντησε → In Progress</text>
+<rect x="700" y="166" width="52" height="14" rx="2" fill="#ffffff"/><text x="726" y="177" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">14 ημ.</text>
+<rect x="531" y="346" width="52" height="14" rx="2" fill="#ffffff"/><text x="557" y="357" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Closed</text>
+<rect x="816" y="166" width="52" height="14" rx="2" fill="#ffffff"/><text x="842" y="177" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">10 ημ.</text>
+<rect x="710" y="40" width="240" height="14" rx="2" fill="#ffffff"/><text x="830" y="51" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">όχι: reopen (FR-28) → In Progress</text>
+<rect x="1030" y="166" width="48" height="14" rx="2" fill="#ffffff"/><text x="1054" y="177" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">7 ημ.</text>
+<rect x="1112" y="190" width="32" height="14" rx="2" fill="#ffffff"/><text x="1128" y="201" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">ναι</text>
+<rect x="1050" y="344" width="68" height="14" rx="2" fill="#ffffff"/><text x="1084" y="355" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">→ Closed</text>
+</g>
+<g id="nodes">
+<circle cx="96" cy="120" r="15" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="96" y="149.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Χρειάζεται</text>
+<text x="96" y="163.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">βοήθεια</text>
+<rect x="126" y="92" width="120" height="56" rx="9" fill="#ffffff"/><rect x="126" y="92" width="120" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="140" cy="102.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M133,113 C133,106 147,106 147,113 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="186" y="122.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Δημιουργία</text><text x="186" y="138.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">ticket</text>
+<rect x="126" y="258" width="120" height="56" rx="9" fill="#ffffff"/><rect x="126" y="258" width="120" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<polygon points="147.0,271.0 144.6,272.9 144.9,275.9 141.9,275.6 140.0,278.0 138.1,275.6 135.1,275.9 135.4,272.9 133.0,271.0 135.4,269.1 135.1,266.1 138.1,266.4 140.0,264.0 141.9,266.4 144.9,266.1 144.6,269.1" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.1" stroke-linejoin="round"/><circle cx="140" cy="271" r="2.4" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.1"/>
+<text x="186" y="288.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Αρίθμηση,</text><text x="186" y="304.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">δρομολόγηση</text>
+<rect x="262" y="258" width="100" height="56" rx="9" fill="#ffffff"/><rect x="262" y="258" width="100" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<rect x="269" y="266" width="15" height="10" fill="#3a7bc8" stroke="#3a7bc8" stroke-width="1.1"/><path d="M269,266 L276.5,272 L284,266" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+<text x="312" y="288.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Email</text><text x="312" y="304.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">(FR-30)</text>
+<path d="M312,443 L331,462 L312,481 L293,462 Z" fill="#ffffff" stroke="#222222" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M305.16,455.16 L318.84,468.84 M305.16,468.84 L318.84,455.16" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<rect x="350" y="434" width="128" height="56" rx="9" fill="#ffffff"/><rect x="350" y="434" width="128" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="364" cy="444.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M357,455 C357,448 371,448 371,455 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="414" y="464.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Ανάληψη ή</text><text x="414" y="480.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">ανάθεση</text>
+<path d="M510,443 L529,462 L510,481 L491,462 Z" fill="#ffffff" stroke="#222222" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M503.16,455.16 L516.84,468.84 M503.16,468.84 L516.84,455.16" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<rect x="550" y="434" width="128" height="56" rx="9" fill="#ffffff"/><rect x="550" y="434" width="128" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="564" cy="444.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M557,455 C557,448 571,448 571,455 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="614" y="464.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Εργασία</text><text x="614" y="480.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">στο ticket</text>
+<path d="M720,443 L739,462 L720,481 L701,462 Z" fill="#ffffff" stroke="#222222" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M713.16,455.16 L726.84,468.84 M713.16,468.84 L726.84,455.16" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<rect x="740" y="382" width="184" height="36" rx="9" fill="#ffffff"/><rect x="740" y="382" width="184" height="36" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="754" cy="392.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M747,403 C747,396 761,396 761,403 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="832" y="407.32" fill="#1f4e8c" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Αίτημα πληροφοριών</text>
+<rect x="790" y="440" width="128" height="50" rx="9" fill="#ffffff"/><rect x="790" y="440" width="128" height="50" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="804" cy="450.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M797,461 C797,454 811,454 811,461 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="854" y="467.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Επίλυση με</text><text x="854" y="483.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">σχόλιο</text>
+<rect x="744" y="92" width="180" height="56" rx="9" fill="#ffffff"/><rect x="744" y="92" width="180" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="758" cy="102.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M751,113 C751,106 765,106 765,113 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="834" y="127.5" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Απάντηση πελάτη</text>
+<path d="M510,101 L529,120 L510,139 L491,120 Z" fill="#ffffff" stroke="#222222" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M503.16,113.16 L516.84,126.84 M503.16,126.84 L516.84,113.16" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<circle cx="768" cy="148" r="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/><circle cx="768" cy="148" r="12" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="768" cy="148" r="8.6" fill="#ffffff" stroke="#222222" stroke-width="1.2"/><path d="M774.7,148.0 L776.6,148.0 M773.8,151.4 L775.4,152.3 M771.4,153.8 L772.3,155.4 M768.0,154.7 L768.0,156.6 M764.6,153.8 L763.7,155.4 M762.2,151.4 L760.6,152.3 M761.3,148.0 L759.4,148.0 M762.2,144.6 L760.6,143.7 M764.6,142.2 L763.7,140.6 M768.0,141.3 L768.0,139.4 M771.4,142.2 L772.3,140.6 M773.8,144.6 L775.4,143.7" stroke="#222222" stroke-width="0.8"/><path d="M768,142.7 L768,148 L772.3,148" fill="none" stroke="#222222" stroke-width="1.2"/>
+<rect x="596" y="306" width="128" height="48" rx="9" fill="#ffffff"/><rect x="596" y="306" width="128" height="48" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<polygon points="617.0,319.0 614.6,320.9 614.9,323.9 611.9,323.6 610.0,326.0 608.1,323.6 605.1,323.9 605.4,320.9 603.0,319.0 605.4,317.1 605.1,314.1 608.1,314.4 610.0,312.0 611.9,314.4 614.9,314.1 614.6,317.1" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.1" stroke-linejoin="round"/><circle cx="610" cy="319" r="2.4" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.1"/>
+<text x="660" y="332.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Αυτόματο</text><text x="660" y="348.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">κλείσιμο</text>
+<circle cx="557" cy="330" r="15" fill="#ffffff" stroke="#222222" stroke-width="3.4"/>
+<circle cx="884" cy="148" r="15" fill="#e3f1e0" stroke="#2e6b2e" stroke-width="1.2" stroke-dasharray="4,2.5"/><circle cx="884" cy="148" r="12" fill="none" stroke="#2e6b2e" stroke-width="1.2" stroke-dasharray="4,2.5"/>
+<circle cx="884" cy="148" r="8.6" fill="#ffffff" stroke="#2e6b2e" stroke-width="1.2"/><path d="M890.7,148.0 L892.6,148.0 M889.8,151.4 L891.4,152.3 M887.4,153.8 L888.3,155.4 M884.0,154.7 L884.0,156.6 M880.6,153.8 L879.7,155.4 M878.2,151.4 L876.6,152.3 M877.3,148.0 L875.4,148.0 M878.2,144.6 L876.6,143.7 M880.6,142.2 L879.7,140.6 M884.0,141.3 L884.0,139.4 M887.4,142.2 L888.3,140.6 M889.8,144.6 L891.4,143.7" stroke="#2e6b2e" stroke-width="0.8"/><path d="M884,142.7 L884,148 L888.3,148" fill="none" stroke="#2e6b2e" stroke-width="1.2"/>
+<circle cx="884" cy="251" r="15" fill="#e3f1e0" stroke="#2e6b2e" stroke-width="3.4"/>
+<rect x="876.5" y="245.75" width="15" height="10.5" fill="#2e6b2e" stroke="#2e6b2e" stroke-width="1.1"/><path d="M876.5,245.75 L884,252.05 L891.5,245.75" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+<text x="884" y="279.5" fill="#2e6b2e" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Υπενθύμιση</text>
+<text x="884" y="293.5" fill="#2e6b2e" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">(FR-34)</text>
+<rect x="974" y="92" width="140" height="56" rx="9" fill="#ffffff"/><rect x="974" y="92" width="140" height="56" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<circle cx="988" cy="102.5" r="3.6" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/><path d="M981,113 C981,106 995,106 995,113 Z" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.2"/>
+<text x="1044" y="122.75" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Επιβεβαίωση</text><text x="1044" y="138.25" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">επίλυσης</text>
+<path d="M1150,101 L1169,120 L1150,139 L1131,120 Z" fill="#ffffff" stroke="#222222" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1143.16,113.16 L1156.84,126.84 M1143.16,126.84 L1156.84,113.16" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<text x="1142" y="84" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="end">Λύθηκε;</text>
+<circle cx="1094" cy="148" r="15" fill="#ffffff" stroke="#222222" stroke-width="1.2"/><circle cx="1094" cy="148" r="12" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="1094" cy="148" r="8.6" fill="#ffffff" stroke="#222222" stroke-width="1.2"/><path d="M1100.7,148.0 L1102.6,148.0 M1099.8,151.4 L1101.4,152.3 M1097.4,153.8 L1098.3,155.4 M1094.0,154.7 L1094.0,156.6 M1090.6,153.8 L1089.7,155.4 M1088.2,151.4 L1086.6,152.3 M1087.3,148.0 L1085.4,148.0 M1088.2,144.6 L1086.6,143.7 M1090.6,142.2 L1089.7,140.6 M1094.0,141.3 L1094.0,139.4 M1097.4,142.2 L1098.3,140.6 M1099.8,144.6 L1101.4,143.7" stroke="#222222" stroke-width="0.8"/><path d="M1094,142.7 L1094,148 L1098.3,148" fill="none" stroke="#222222" stroke-width="1.2"/>
+<path d="M1084,241 L1103,260 L1084,279 L1065,260 Z" fill="#ffffff" stroke="#222222" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1077.16,253.16 L1090.84,266.84 M1077.16,266.84 L1090.84,253.16" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<rect x="1024" y="296" width="120" height="44" rx="9" fill="#ffffff"/><rect x="1024" y="296" width="120" height="44" rx="9" fill="#dde9f7" stroke="#3a7bc8" stroke-width="1.3"/>
+<polygon points="1045.0,309.0 1042.6,310.9 1042.9,313.9 1039.9,313.6 1038.0,316.0 1036.1,313.6 1033.1,313.9 1033.4,310.9 1031.0,309.0 1033.4,307.1 1033.1,304.1 1036.1,304.4 1038.0,302.0 1039.9,304.4 1042.9,304.1 1042.6,307.1" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.1" stroke-linejoin="round"/><circle cx="1038" cy="309" r="2.4" fill="#ffffff" stroke="#3a7bc8" stroke-width="1.1"/>
+<text x="1084" y="325.5" fill="#1f4e8c" font-size="12.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Κλείσιμο</text>
+<circle cx="985" cy="318" r="15" fill="#ffffff" stroke="#222222" stroke-width="3.4"/>
+</g>
+</svg>

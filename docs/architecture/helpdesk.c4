@@ -1,0 +1,232 @@
+// Helpdesk — C4 model σε LikeC4
+// Ένα μοντέλο, τρεις όψεις: Context (L1), Containers (L2), Components (L3)
+
+specification {
+  element actor {
+    style {
+      shape person
+    }
+  }
+  element system
+  element external {
+    style {
+      color gray
+    }
+  }
+  element webapp {
+    style {
+      shape browser
+    }
+  }
+  element container
+  element database {
+    style {
+      shape storage
+    }
+  }
+  element broker {
+    style {
+      shape queue
+    }
+  }
+  element component {
+    style {
+      color sky   // απαλότερο μπλε: components, όπως στο C4
+    }
+  }
+  tag later   // ό,τι έρχεται μετά το R1 ή είναι προαιρετικό
+}
+
+model {
+
+  // ── Βήμα 2: ρόλοι (§2) και εξωτερικά συστήματα (§7.2) ──────────────
+  customer = actor 'Πελάτης' {
+    description 'Χρήστης εταιρείας-πελάτη: ανοίγει και παρακολουθεί tickets'
+  }
+  agent = actor 'Agent / Supervisor' {
+    description 'Χειρίζεται tickets της ομάδας, αναθέτει, κλιμακώνει'
+  }
+  director = actor 'Διευθυντής' {
+    #later
+    description 'Βλέπει δείκτες και τήρηση SLA (R3)'
+    style {
+      border dashed
+    }
+  }
+  admin = actor 'Admin' {
+    description 'Χρήστες, ομάδες, πολιτικές SLA'
+  }
+
+  smtp = external 'Εταιρικός SMTP server' {
+    description 'Στέλνει τα email (IF-01, C-02)'
+  }
+  idp = external 'Identity Provider' {
+    #later
+    description 'OpenID Connect για το προσωπικό (IF-03, προαιρετικό)'
+    style {
+      border dashed
+    }
+  }
+  companySystems = external 'Συστήματα της εταιρείας' {
+    #later
+    description 'π.χ. CRM, monitoring προϊόντων (IF-02, R2: FR-16)'
+    style {
+      border dashed
+    }
+  }
+
+  helpdesk = system 'Helpdesk' {
+    description 'Καταγράφει, δρομολογεί και παρακολουθεί αιτήματα υποστήριξης με SLA'
+
+    // ── Βήμα 3: containers (ό,τι εκτελείται ή αποθηκεύει χωριστά) ────
+    web = webapp 'Web App' {
+      technology 'TypeScript / React'
+      description 'Portal πελατών και κονσόλα agents, ελληνικά/αγγλικά'
+    }
+
+    api = container 'API Application' {
+      technology 'Spring Boot ή FastAPI'
+      description 'Modular monolith (ADR-001): κανόνες tickets, δικαιώματα, SLA, ιστορικό'
+
+      // ── Βήμα 4: components του API (modules του ADR-001) ──────────
+      controllers = component 'REST Controllers' {
+        description 'Endpoints /tickets, /users· έλεγχος εισόδου'
+      }
+      identity = component 'Identity & Access' {
+        description 'Login, ρόλοι (FR-01/02), απομόνωση οργανισμού (NFR-09)'
+      }
+      tickets = component 'Tickets' {
+        description 'Δημιουργία, ανάληψη, κύκλος ζωής §5 (FR-10–23)'
+      }
+      history = component 'History' {
+        description 'Αμετάβλητο ιστορικό TicketEvent (FR-60/61)'
+      }
+      sla = component 'SLA' {
+        #later
+        description 'Προθεσμίες και κλιμάκωση (R2, FR-40–42)'
+        style {
+          border dashed
+        }
+      }
+      repositories = component 'Repositories' {
+        description 'Πρόσβαση στη βάση· ticket και event στην ίδια συναλλαγή'
+      }
+      relay = component 'Outbox Relay' {
+        description 'Στέλνει στον broker τα events του outbox (ADR-002)'
+      }
+    }
+
+    db = database 'Βάση δεδομένων' {
+      technology 'PostgreSQL'
+      description 'Tickets, χρήστες, ιστορικό, πολιτικές SLA, outbox'
+    }
+    mq = broker 'Message Broker' {
+      technology 'RabbitMQ'
+      description 'Ουρές events (ADR-002)'
+    }
+    worker = container 'Notification Worker' {
+      technology 'Διεργασία'
+      description 'Καταναλώνει events, φτιάχνει email EL/EN, ξαναδοκιμάζει έως 24 h'
+    }
+    files = database 'Object Storage' {
+      #later
+      technology 'MinIO (S3 API)'
+      description 'Συνημμένα (R2, IF-04)'
+      style {
+        border dashed
+      }
+    }
+    erasureRegister = database 'Μητρώο διαγραφών' {
+      #later
+      technology 'MinIO (S3 API), object lock'
+      description 'Εκτός βάσης, εντός ΕΕ: id χρήστη, στιγμή, αριθμός DPO (R2, FR-62, ADR-019)'
+      style {
+        border dashed
+      }
+    }
+  }
+
+  // ── Σχέσεις: στο πιο λεπτομερές επίπεδο· οι όψεις L1/L2 τις «ανεβάζουν» ──
+  customer -> web 'ανοίγει tickets, απαντά' {
+    technology 'HTTPS'
+  }
+  agent -> web 'χειρίζεται tickets' {
+    technology 'HTTPS'
+  }
+  director -> web 'βλέπει dashboard' {
+    technology 'HTTPS'
+  }
+  admin -> web 'ρυθμίζει' {
+    technology 'HTTPS'
+  }
+
+  web -> controllers 'καλεί το API' {
+    technology 'JSON/HTTPS'
+  }
+  companySystems -> controllers 'δημιουργούν / διαβάζουν tickets' {
+    technology 'REST, API key'
+  }
+
+  controllers -> identity 'ποιος είναι; τι επιτρέπεται;'
+  controllers -> tickets 'εντολές'
+  tickets -> history 'καταγράφει'
+  tickets -> sla 'πολιτικές SLA'
+  sla -> repositories 'διαβάζει πολιτικές SLA (FR-43)'
+  tickets -> repositories 'αποθηκεύει'
+  history -> repositories 'αποθηκεύει'
+  repositories -> db 'διαβάζει/γράφει' {
+    technology 'SQL'
+  }
+  relay -> repositories 'διαβάζει το outbox' {
+    description 'διαβάζει τα events του outbox και σημειώνει sent = true· μόνο τα Repositories φτάνουν στη βάση'
+  }
+  relay -> mq 'δημοσιεύει events' {
+    technology 'AMQP'
+  }
+  tickets -> files 'αποθηκεύει συνημμένα' {
+    technology 'S3 API'
+  }
+  identity -> erasureRegister 'γράφει πριν από κάθε ανωνυμοποίηση' {
+    technology 'S3 API'
+  }
+  identity -> idp 'ταυτοποιεί το προσωπικό' {
+    technology 'OIDC'
+  }
+
+  mq -> worker 'παραδίδει events' {
+    technology 'AMQP'
+  }
+  worker -> smtp 'στέλνει email' {
+    technology 'SMTP'
+  }
+}
+
+views {
+
+  view context {
+    title 'Helpdesk — System Context (C4 L1)'
+    include helpdesk,
+            customer, agent, director, admin,
+            smtp, idp, companySystems
+    autoLayout TopBottom
+  }
+
+  view containers of helpdesk {
+    title 'Helpdesk — Containers (C4 L2)'
+    include *
+    autoLayout TopBottom
+  }
+
+  view containersR1 of helpdesk {
+    title 'Helpdesk — Containers, μόνο R1'
+    include *
+    exclude element.tag = #later
+    autoLayout TopBottom
+  }
+
+  view components of api {
+    title 'API Application — Components (C4 L3)'
+    include *
+    autoLayout TopBottom
+  }
+}

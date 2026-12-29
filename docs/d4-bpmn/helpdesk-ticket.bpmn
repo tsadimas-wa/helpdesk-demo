@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_helpdesk" targetNamespace="http://uniwa.gr/helpdesk/bpmn">
+  <bpmn:collaboration id="Collab_helpdesk">
+    <bpmn:participant id="P_helpdesk" name="Helpdesk — Χειρισμός ticket, από τη δημιουργία ως το κλείσιμο" processRef="Proc_ticket" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_ticket" name="Χειρισμός ticket" isExecutable="false">
+    <bpmn:laneSet id="LS">
+      <bpmn:lane id="L_cust" name="Πελάτης">
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_reply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_conf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_14</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_10</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_agent" name="Agent">
+        <bpmn:flowNodeRef>T_claim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M_work</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_work</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_next</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_pending</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_resolve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_fr80</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_frBreach</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_frDir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_res80</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_resBreach</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_sup" name="Supervisor">
+        <bpmn:flowNodeRef>T_decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_dec2h</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_sys" name="Σύστημα">
+        <bpmn:flowNodeRef>T_route</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_closed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_auto14</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_auto14</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_auto7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_auto7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_notTeam</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_notTeam</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_notSup1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_notSup1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_remind</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_remind</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_notDir1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_notDir1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_notAgent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_notAgent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_mark</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_notSup2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_notDir2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_notDir2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S" name="Ο πελάτης χρειάζεται βοήθεια">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_create" name="Δημιουργία ticket">
+      <bpmn:documentation>FR-10</bpmn:documentation>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_route" name="Αρίθμηση, δρομολόγηση → Open">
+      <bpmn:documentation>FR-11, FR-12</bpmn:documentation>
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="T_mail" name="Email επιβεβαίωσης">
+      <bpmn:documentation>FR-30</bpmn:documentation>
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="T_claim" name="Ανάληψη ή ανάθεση → In Progress">
+      <bpmn:documentation>FR-21, BR-03, BR-04</bpmn:documentation>
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="M_work" name="">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:incoming>f16</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_work" name="Εργασία στο ticket">
+      <bpmn:documentation>FR-22, FR-23, BR-05</bpmn:documentation>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_next" name="Επόμενο βήμα;">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_pending" name="Αίτημα πληροφοριών → Pending">
+      <bpmn:documentation>FR-22, FR-31</bpmn:documentation>
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_resolve" name="Επίλυση με σχόλιο → Resolved">
+      <bpmn:documentation>FR-22, FR-31</bpmn:documentation>
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_reply" name="Απάντηση πελάτη → In Progress">
+      <bpmn:documentation>FR-23, FR-32</bpmn:documentation>
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_confirm" name="Επιβεβαίωση επίλυσης">
+      <bpmn:documentation>FR-23, §5.2</bpmn:documentation>
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_conf" name="Λύθηκε;">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_close" name="Κλείσιμο → Closed">
+      <bpmn:documentation>FR-22, BR-01, FR-60</bpmn:documentation>
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_closed" name="Closed">
+      <bpmn:incoming>f17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_auto14" name="Αυτόματο κλείσιμο Pending → Closed">
+      <bpmn:documentation>§5.2, BR-01, FR-60</bpmn:documentation>
+      <bpmn:incoming>f18</bpmn:incoming>
+      <bpmn:outgoing>f19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_auto14" name="Closed">
+      <bpmn:incoming>f19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_auto7" name="Αυτόματο κλείσιμο Resolved → Closed">
+      <bpmn:documentation>§5.2, BR-01, FR-60</bpmn:documentation>
+      <bpmn:incoming>f20</bpmn:incoming>
+      <bpmn:outgoing>f21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_auto7" name="Closed">
+      <bpmn:incoming>f21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="T_notTeam" name="Ειδοποίηση ομάδας (BR-10)">
+      <bpmn:documentation>BR-10, FR-41</bpmn:documentation>
+      <bpmn:incoming>f22</bpmn:incoming>
+      <bpmn:outgoing>f23</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_notTeam" name="">
+      <bpmn:incoming>f23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="T_notSup1" name="Ειδοποίηση supervisor (BR-11)">
+      <bpmn:documentation>BR-11, FR-42</bpmn:documentation>
+      <bpmn:incoming>f24</bpmn:incoming>
+      <bpmn:outgoing>f25</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_notSup1" name="">
+      <bpmn:incoming>f25</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="T_remind" name="Υπενθύμιση πελάτη (FR-34)">
+      <bpmn:documentation>FR-34, BR-16 (έκδοση 2.8)</bpmn:documentation>
+      <bpmn:incoming>f37</bpmn:incoming>
+      <bpmn:outgoing>f38</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_remind" name="">
+      <bpmn:incoming>f38</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="T_notDir1" name="Ειδοποίηση Διευθυντή (BR-11)">
+      <bpmn:documentation>BR-11, FR-42</bpmn:documentation>
+      <bpmn:incoming>f27</bpmn:incoming>
+      <bpmn:outgoing>f28</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_notDir1" name="">
+      <bpmn:incoming>f28</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="T_notAgent" name="Ειδοποίηση agent (BR-10)">
+      <bpmn:documentation>BR-10, FR-41</bpmn:documentation>
+      <bpmn:incoming>f29</bpmn:incoming>
+      <bpmn:outgoing>f30</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_notAgent" name="">
+      <bpmn:incoming>f30</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_mark" name="Σήμανση κλιμακωμένου (BR-12)">
+      <bpmn:documentation>BR-12, FR-42</bpmn:documentation>
+      <bpmn:incoming>f31</bpmn:incoming>
+      <bpmn:outgoing>f32</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="T_notSup2" name="Ειδοποίηση supervisor (BR-12)">
+      <bpmn:documentation>BR-12, FR-42</bpmn:documentation>
+      <bpmn:incoming>f32</bpmn:incoming>
+      <bpmn:outgoing>f33</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="T_decide" name="Απόφαση κλιμάκωσης">
+      <bpmn:documentation>BR-12, FR-25, FR-26, BR-05</bpmn:documentation>
+      <bpmn:incoming>f33</bpmn:incoming>
+      <bpmn:outgoing>f34</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E_decide" name="Κλιμάκωση χειρίστηκε">
+      <bpmn:incoming>f34</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="T_notDir2" name="Ειδοποίηση Διευθυντή (BR-13)">
+      <bpmn:documentation>BR-13, FR-42</bpmn:documentation>
+      <bpmn:incoming>f35</bpmn:incoming>
+      <bpmn:outgoing>f36</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_notDir2" name="">
+      <bpmn:incoming>f36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="B_fr80" name="80% SLA πρώτης απόκρισης" attachedToRef="T_claim" cancelActivity="false">
+      <bpmn:outgoing>f22</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_fr80_def"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">=slaFirstResponseDueAt80</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_frBreach" name="Παραβίαση SLA πρώτης απόκρισης" attachedToRef="T_claim" cancelActivity="false">
+      <bpmn:outgoing>f24</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_frBreach_def"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">=slaFirstResponseDueAt</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_frDir" name="Παραβίαση + 30 εργάσιμα λεπτά" attachedToRef="T_claim" cancelActivity="false">
+      <bpmn:documentation>BR-11 (έκδοση 2.8): ο Διευθυντής ειδοποιείται μόνο αν το ticket δεν αναλήφθηκε ούτε ανατέθηκε</bpmn:documentation>
+      <bpmn:outgoing>f27</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_frDir_def"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">=slaFirstResponseDirectorAt</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_res80" name="80% SLA επίλυσης" attachedToRef="T_work" cancelActivity="false">
+      <bpmn:outgoing>f29</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_res80_def"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">=slaResolutionDueAt80</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_resBreach" name="Παραβίαση SLA επίλυσης" attachedToRef="T_work" cancelActivity="false">
+      <bpmn:outgoing>f31</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_resBreach_def"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">=slaResolutionDueAt</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_dec2h" name="2 εργάσιμες ώρες" attachedToRef="T_decide" cancelActivity="false">
+      <bpmn:outgoing>f35</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_dec2h_def"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">=decisionDeadline</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_14" name="14 ημέρες χωρίς απάντηση" attachedToRef="T_reply" cancelActivity="true">
+      <bpmn:outgoing>f18</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_14_def"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_10" name="10 ημέρες χωρίς απάντηση" attachedToRef="T_reply" cancelActivity="false">
+      <bpmn:outgoing>f37</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_10_def"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P10D</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_7" name="7 ημέρες χωρίς απάντηση" attachedToRef="T_confirm" cancelActivity="true">
+      <bpmn:outgoing>f20</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B_7_def"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="S" targetRef="T_create" />
+    <bpmn:sequenceFlow id="f2" sourceRef="T_create" targetRef="T_route" />
+    <bpmn:sequenceFlow id="f3" sourceRef="T_route" targetRef="T_mail" />
+    <bpmn:sequenceFlow id="f4" sourceRef="T_mail" targetRef="T_claim" />
+    <bpmn:sequenceFlow id="f5" sourceRef="T_claim" targetRef="M_work" />
+    <bpmn:sequenceFlow id="f6" sourceRef="M_work" targetRef="T_work" />
+    <bpmn:sequenceFlow id="f7" sourceRef="T_work" targetRef="G_next" />
+    <bpmn:sequenceFlow id="f8" name="πληροφορίες" sourceRef="G_next" targetRef="T_pending" />
+    <bpmn:sequenceFlow id="f9" name="λύθηκε" sourceRef="G_next" targetRef="T_resolve" />
+    <bpmn:sequenceFlow id="f10" name="αποδέσμευση → Open" sourceRef="G_next" targetRef="T_claim" />
+    <bpmn:sequenceFlow id="f11" sourceRef="T_pending" targetRef="T_reply" />
+    <bpmn:sequenceFlow id="f12" sourceRef="T_reply" targetRef="M_work" />
+    <bpmn:sequenceFlow id="f13" sourceRef="T_resolve" targetRef="T_confirm" />
+    <bpmn:sequenceFlow id="f14" sourceRef="T_confirm" targetRef="G_conf" />
+    <bpmn:sequenceFlow id="f15" name="ναι" sourceRef="G_conf" targetRef="T_close" />
+    <bpmn:sequenceFlow id="f16" name="όχι: reopen → In Progress" sourceRef="G_conf" targetRef="M_work" />
+    <bpmn:sequenceFlow id="f17" sourceRef="T_close" targetRef="E_closed" />
+    <bpmn:sequenceFlow id="f18" sourceRef="B_14" targetRef="T_auto14" />
+    <bpmn:sequenceFlow id="f19" sourceRef="T_auto14" targetRef="E_auto14" />
+    <bpmn:sequenceFlow id="f20" sourceRef="B_7" targetRef="T_auto7" />
+    <bpmn:sequenceFlow id="f21" sourceRef="T_auto7" targetRef="E_auto7" />
+    <bpmn:sequenceFlow id="f22" sourceRef="B_fr80" targetRef="T_notTeam" />
+    <bpmn:sequenceFlow id="f23" sourceRef="T_notTeam" targetRef="E_notTeam" />
+    <bpmn:sequenceFlow id="f24" sourceRef="B_frBreach" targetRef="T_notSup1" />
+    <bpmn:sequenceFlow id="f25" sourceRef="T_notSup1" targetRef="E_notSup1" />
+    <bpmn:sequenceFlow id="f27" sourceRef="B_frDir" targetRef="T_notDir1" />
+    <bpmn:sequenceFlow id="f28" sourceRef="T_notDir1" targetRef="E_notDir1" />
+    <bpmn:sequenceFlow id="f29" sourceRef="B_res80" targetRef="T_notAgent" />
+    <bpmn:sequenceFlow id="f30" sourceRef="T_notAgent" targetRef="E_notAgent" />
+    <bpmn:sequenceFlow id="f31" sourceRef="B_resBreach" targetRef="T_mark" />
+    <bpmn:sequenceFlow id="f32" sourceRef="T_mark" targetRef="T_notSup2" />
+    <bpmn:sequenceFlow id="f33" sourceRef="T_notSup2" targetRef="T_decide" />
+    <bpmn:sequenceFlow id="f34" sourceRef="T_decide" targetRef="E_decide" />
+    <bpmn:sequenceFlow id="f35" sourceRef="B_dec2h" targetRef="T_notDir2" />
+    <bpmn:sequenceFlow id="f36" sourceRef="T_notDir2" targetRef="E_notDir2" />
+    <bpmn:sequenceFlow id="f37" sourceRef="B_10" targetRef="T_remind" />
+    <bpmn:sequenceFlow id="f38" sourceRef="T_remind" targetRef="E_remind" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag"><bpmndi:BPMNPlane id="Plane" bpmnElement="Collab_helpdesk">
+    <bpmndi:BPMNShape id="P_helpdesk_di" bpmnElement="P_helpdesk" isHorizontal="true"><dc:Bounds x="100" y="80" width="2020" height="770" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_cust_di" bpmnElement="L_cust" isHorizontal="true"><dc:Bounds x="130" y="80" width="1990" height="160" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_agent_di" bpmnElement="L_agent" isHorizontal="true"><dc:Bounds x="130" y="240" width="1990" height="220" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_sup_di" bpmnElement="L_sup" isHorizontal="true"><dc:Bounds x="130" y="460" width="1990" height="170" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L_sys_di" bpmnElement="L_sys" isHorizontal="true"><dc:Bounds x="130" y="630" width="1990" height="220" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="S_di" bpmnElement="S"><dc:Bounds x="180" y="142" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="158" y="182" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_create_di" bpmnElement="T_create"><dc:Bounds x="250" y="125" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_route_di" bpmnElement="T_route"><dc:Bounds x="400" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_mail_di" bpmnElement="T_mail"><dc:Bounds x="550" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_claim_di" bpmnElement="T_claim"><dc:Bounds x="690" y="305" width="130" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_work_di" bpmnElement="M_work" isMarkerVisible="true"><dc:Bounds x="870" y="315" width="50" height="50" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_work_di" bpmnElement="T_work"><dc:Bounds x="960" y="305" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="G_next_di" bpmnElement="G_next" isMarkerVisible="true"><dc:Bounds x="1110" y="315" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1143" y="362" width="45" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_pending_di" bpmnElement="T_pending"><dc:Bounds x="1190" y="250" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_resolve_di" bpmnElement="T_resolve"><dc:Bounds x="1190" y="360" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_reply_di" bpmnElement="T_reply"><dc:Bounds x="1400" y="125" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_confirm_di" bpmnElement="T_confirm"><dc:Bounds x="1700" y="125" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="G_conf_di" bpmnElement="G_conf" isMarkerVisible="true"><dc:Bounds x="1860" y="135" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1915" y="150" width="45" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_close_di" bpmnElement="T_close"><dc:Bounds x="1930" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_closed_di" bpmnElement="E_closed"><dc:Bounds x="2060" y="672" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2038" y="712" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_auto14_di" bpmnElement="T_auto14"><dc:Bounds x="1455" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_auto14_di" bpmnElement="E_auto14"><dc:Bounds x="1585" y="672" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1563" y="712" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_auto7_di" bpmnElement="T_auto7"><dc:Bounds x="1725" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_auto7_di" bpmnElement="E_auto7"><dc:Bounds x="1855" y="672" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1833" y="712" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_notTeam_di" bpmnElement="T_notTeam"><dc:Bounds x="610" y="765" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_notTeam_di" bpmnElement="E_notTeam"><dc:Bounds x="540" y="782" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_notSup1_di" bpmnElement="T_notSup1"><dc:Bounds x="770" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_notDir1_di" bpmnElement="T_notDir1"><dc:Bounds x="740" y="765" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_notDir1_di" bpmnElement="E_notDir1"><dc:Bounds x="865" y="782" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_notAgent_di" bpmnElement="T_notAgent"><dc:Bounds x="930" y="765" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_notAgent_di" bpmnElement="E_notAgent"><dc:Bounds x="1060" y="782" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_mark_di" bpmnElement="T_mark"><dc:Bounds x="1100" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_notSup2_di" bpmnElement="T_notSup2"><dc:Bounds x="1100" y="765" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_decide_di" bpmnElement="T_decide"><dc:Bounds x="1250" y="505" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_decide_di" bpmnElement="E_decide"><dc:Bounds x="1372" y="522" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1350" y="562" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_notDir2_di" bpmnElement="T_notDir2"><dc:Bounds x="1250" y="655" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_notDir2_di" bpmnElement="E_notDir2"><dc:Bounds x="1287" y="782" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_fr80_di" bpmnElement="B_fr80"><dc:Bounds x="697" y="357" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="600" y="392" width="95" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_frBreach_di" bpmnElement="B_frBreach"><dc:Bounds x="777" y="357" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="820" y="392" width="95" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_res80_di" bpmnElement="B_res80"><dc:Bounds x="967" y="357" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="905" y="420" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_resBreach_di" bpmnElement="B_resBreach"><dc:Bounds x="1027" y="357" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="396" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_dec2h_di" bpmnElement="B_dec2h"><dc:Bounds x="1287" y="557" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1322" y="600" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_14_di" bpmnElement="B_14"><dc:Bounds x="1472" y="177" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1515" y="200" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_7_di" bpmnElement="B_7"><dc:Bounds x="1762" y="177" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1800" y="200" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="216" y="160" /><di:waypoint x="250" y="160" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="360" y="160" /><di:waypoint x="380" y="160" /><di:waypoint x="380" y="690" /><di:waypoint x="400" y="690" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="510" y="690" /><di:waypoint x="550" y="690" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="605" y="655" /><di:waypoint x="605" y="340" /><di:waypoint x="690" y="340" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="820" y="340" /><di:waypoint x="870" y="340" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="920" y="340" /><di:waypoint x="960" y="340" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="1070" y="340" /><di:waypoint x="1110" y="340" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="1135" y="315" /><di:waypoint x="1135" y="285" /><di:waypoint x="1190" y="285" /><bpmndi:BPMNLabel><dc:Bounds x="1118" y="263" width="72" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="1135" y="365" /><di:waypoint x="1135" y="395" /><di:waypoint x="1190" y="395" /><bpmndi:BPMNLabel><dc:Bounds x="1143" y="400" width="45" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="1160" y="340" /><di:waypoint x="1175" y="340" /><di:waypoint x="1175" y="248" /><di:waypoint x="755" y="248" /><di:waypoint x="755" y="305" /><bpmndi:BPMNLabel><dc:Bounds x="940" y="252" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="1300" y="285" /><di:waypoint x="1412" y="285" /><di:waypoint x="1412" y="195" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="1400" y="160" /><di:waypoint x="880" y="160" /><di:waypoint x="880" y="330" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="1300" y="395" /><di:waypoint x="1640" y="395" /><di:waypoint x="1640" y="160" /><di:waypoint x="1700" y="160" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14"><di:waypoint x="1810" y="160" /><di:waypoint x="1860" y="160" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15"><di:waypoint x="1885" y="185" /><di:waypoint x="1885" y="620" /><di:waypoint x="1985" y="620" /><di:waypoint x="1985" y="655" /><bpmndi:BPMNLabel><dc:Bounds x="1890" y="560" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16"><di:waypoint x="1885" y="135" /><di:waypoint x="1885" y="95" /><di:waypoint x="910" y="95" /><di:waypoint x="910" y="330" /><bpmndi:BPMNLabel><dc:Bounds x="1300" y="100" width="150" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17"><di:waypoint x="2040" y="690" /><di:waypoint x="2060" y="690" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18"><di:waypoint x="1490" y="213" /><di:waypoint x="1490" y="655" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19"><di:waypoint x="1565" y="690" /><di:waypoint x="1585" y="690" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f20_di" bpmnElement="f20"><di:waypoint x="1780" y="213" /><di:waypoint x="1780" y="655" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f21_di" bpmnElement="f21"><di:waypoint x="1835" y="690" /><di:waypoint x="1855" y="690" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f22_di" bpmnElement="f22"><di:waypoint x="715" y="393" /><di:waypoint x="715" y="765" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f23_di" bpmnElement="f23"><di:waypoint x="610" y="800" /><di:waypoint x="576" y="800" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f24_di" bpmnElement="f24"><di:waypoint x="795" y="393" /><di:waypoint x="795" y="655" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f25_di" bpmnElement="f25"><di:waypoint x="880" y="690" /><di:waypoint x="895" y="690" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f27_di" bpmnElement="f27"><di:waypoint x="755" y="393" /><di:waypoint x="755" y="765" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f28_di" bpmnElement="f28"><di:waypoint x="850" y="800" /><di:waypoint x="865" y="800" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f29_di" bpmnElement="f29"><di:waypoint x="985" y="393" /><di:waypoint x="985" y="765" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f30_di" bpmnElement="f30"><di:waypoint x="1040" y="800" /><di:waypoint x="1060" y="800" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f31_di" bpmnElement="f31"><di:waypoint x="1045" y="393" /><di:waypoint x="1045" y="620" /><di:waypoint x="1155" y="620" /><di:waypoint x="1155" y="655" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f32_di" bpmnElement="f32"><di:waypoint x="1155" y="725" /><di:waypoint x="1155" y="765" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f33_di" bpmnElement="f33"><di:waypoint x="1210" y="800" /><di:waypoint x="1230" y="800" /><di:waypoint x="1230" y="540" /><di:waypoint x="1250" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f34_di" bpmnElement="f34"><di:waypoint x="1360" y="540" /><di:waypoint x="1372" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f35_di" bpmnElement="f35"><di:waypoint x="1305" y="593" /><di:waypoint x="1305" y="655" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f36_di" bpmnElement="f36"><di:waypoint x="1305" y="725" /><di:waypoint x="1305" y="782" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNShape id="B_frDir_di" bpmnElement="B_frDir"><dc:Bounds x="737" y="357" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="600" y="422" width="95" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_notSup1_di" bpmnElement="E_notSup1"><dc:Bounds x="895" y="672" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="B_10_di" bpmnElement="B_10"><dc:Bounds x="1427" y="177" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1310" y="200" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_remind_di" bpmnElement="T_remind"><dc:Bounds x="1365" y="765" width="110" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="E_remind_di" bpmnElement="E_remind"><dc:Bounds x="1495" y="782" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="f37_di" bpmnElement="f37"><di:waypoint x="1445" y="213" /><di:waypoint x="1445" y="765" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f38_di" bpmnElement="f38"><di:waypoint x="1475" y="800" /><di:waypoint x="1495" y="800" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

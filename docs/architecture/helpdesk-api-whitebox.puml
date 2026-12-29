@@ -1,0 +1,44 @@
+@startuml helpdesk-api-whitebox
+' API Application — UML Component Diagram (white-box)
+' Τα modules του C4 Επιπέδου 3, με ports προς τα έξω και delegation προς τα μέσα.
+title API Application — UML Component Diagram (white-box)
+skinparam componentStyle uml2
+
+interface "Tickets REST API" as rest
+interface "Event Bus" as bus
+interface "DataSource (JDBC)" as ds
+
+component "API Application" as api {
+  portin "http" as pRest
+  portout "db" as pDb
+  portout "events" as pBus
+
+  component "REST Controllers" as ctl
+  component "Identity & Access" as idn
+  component "Tickets" as tk
+  component "History" as hist
+  component "Repositories" as repo
+  component "Outbox Relay" as relay
+  interface "ITicketService" as its
+}
+
+' Από έξω προς τα μέσα: το port παραλαμβάνει και προωθεί (delegate)
+rest - pRest
+pRest --> ctl : <<delegate>>
+
+' Μέσα: το Tickets παρέχει το ITicketService, οι Controllers το χρησιμοποιούν
+tk - its
+ctl ..> its : <<use>>
+ctl ..> idn : <<use>>
+tk ..> hist : <<use>>
+tk ..> repo : <<use>>
+hist ..> repo : <<use>>
+relay ..> repo : <<use>>
+
+' Από μέσα προς τα έξω: μόνο τα Repositories φτάνουν στη βάση,
+' μόνο ο Outbox Relay στον broker (ADR-001, ADR-002)
+repo --> pDb : <<delegate>>
+pDb ..> ds : <<use>>
+relay --> pBus : <<delegate>>
+pBus ..> bus : <<use>>
+@enduml

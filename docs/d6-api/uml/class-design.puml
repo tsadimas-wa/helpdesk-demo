@@ -1,0 +1,159 @@
+@startuml helpdesk-class-design
+' Helpdesk — UML class diagram σχεδίασης του module Tickets (Π6)
+' Επίπεδα: web (controller, DTO) → service (interface + υλοποίηση) → domain (entities) → repositories
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+hide empty members
+top to bottom direction
+
+package "web" {
+  class TicketController <<RestController>> {
+    + create(key: UUID, req: CreateTicketRequest): ResponseEntity<TicketResponse>
+    + get(number: String): TicketResponse
+    + claim(number: String): TicketResponse
+    + resolve(number: String, req: CommentedActionRequest): TicketResponse
+  }
+  class CreateTicketRequest <<record>> {
+    + title: String
+    + description: String
+    + category: Category
+    + priority: Priority
+  }
+  class TicketResponse <<record>> {
+    + number: String
+    + title: String
+    + status: TicketStatus
+    + assignee: UserRef
+    + updatedAt: Instant
+  }
+  class ProblemHandler <<RestControllerAdvice>> {
+    + onInvalidTransition(e): ProblemDetail
+    + onBadNumber(e): ProblemDetail
+    + onNotFound(e): ProblemDetail
+  }
+}
+
+package "service" {
+  interface ITicketService {
+    + create(cmd: CreateTicketRequest, by: CurrentUser): Ticket
+    + claim(number: String, by: CurrentUser): Ticket
+    + resolve(number: String, comment: String, by: CurrentUser): Ticket
+    + addComment(number: String, body: String, v: Visibility, by: CurrentUser): Comment
+  }
+  class TicketService <<Service>> {
+    + create(cmd: CreateTicketRequest, by: CurrentUser): Ticket
+    + claim(number: String, by: CurrentUser): Ticket
+    + resolve(number: String, comment: String, by: CurrentUser): Ticket
+    + addComment(number: String, body: String, v: Visibility, by: CurrentUser): Comment
+    - load(number: String, by: CurrentUser): Ticket
+  }
+  interface AccessPolicy {
+    + canSee(t: Ticket, u: CurrentUser): boolean
+    + canHandle(t: Ticket, u: CurrentUser): boolean
+  }
+  interface TicketNumberGenerator {
+    + next(year: int): TicketNumber
+  }
+}
+
+package "domain" {
+  class Ticket <<Entity>> {
+    - id: Long
+    - number: TicketNumber
+    - title: String
+    - description: String
+    - category: Category
+    - priority: Priority
+    - status: TicketStatus
+    - organizationId: Long
+    - teamId: Long
+    - assigneeId: Long [0..1]
+    - escalated: boolean
+    - createdAt: Instant
+    - resolvedAt: Instant [0..1]
+    + {static} open(cmd, customer: CurrentUser, team: Long, n: TicketNumber): Ticket
+    + claim(agentId: Long): void
+    + assign(agentId: Long): void
+    + release(): void
+    + requestInfo(): void
+    + onCustomerReply(): void
+    + resolve(now: Instant): void
+    + confirm(): void
+    + reopen(now: Instant): void
+    + autoClose(now: Instant): void
+    - moveTo(target: TicketStatus): void
+  }
+  enum TicketStatus {
+    OPEN
+    IN_PROGRESS
+    PENDING
+    RESOLVED
+    CLOSED
+    + canMoveTo(target: TicketStatus): boolean
+  }
+  class Comment <<Entity>> {
+    - id: Long
+    - authorId: Long
+    - body: String
+    - visibility: Visibility
+    - createdAt: Instant
+  }
+  class TicketNumber <<ValueObject>> {
+    - value: String
+  }
+  enum Visibility {
+    PUBLIC
+    INTERNAL
+  }
+  class InvalidTransitionException {
+    + from: TicketStatus
+    + to: TicketStatus
+  }
+}
+
+package "persistence" {
+  interface TicketRepository <<Repository>> {
+    + findByNumber(n: TicketNumber): Optional<Ticket>
+    + claimIfOpen(n: TicketNumber, agentId: Long): int
+    + save(t: Ticket): Ticket
+  }
+  interface CommentRepository <<Repository>> {
+    + save(c: Comment): Comment
+  }
+  interface OutboxRepository <<Repository>> {
+    + add(e: DomainEvent): void
+  }
+}
+
+package "history" <<module>> {
+  interface IHistory {
+    + record(e: DomainEvent): void
+  }
+}
+
+' χρώματα βελών: μπλε = χρήση (dependency), πράσινο = implements, κόκκινο = εξαιρέσεις
+TicketController .[#1d4ed8].> ITicketService : <<use>>
+TicketController .[#1d4ed8].> CreateTicketRequest
+TicketController .[#1d4ed8].> TicketResponse
+TicketService .[#15803d,thickness=2].|> ITicketService
+TicketService --> "1" TicketRepository
+TicketService --> "1" CommentRepository
+TicketService --> "1" OutboxRepository
+TicketService --> "1" AccessPolicy
+TicketService --> "1" TicketNumberGenerator
+TicketService --> "1" IHistory
+Ticket "1" *-- "0..*" Comment : comments
+Ticket --> "1" TicketStatus
+Ticket --> "1" TicketNumber
+Comment --> "1" Visibility
+Ticket .[#b91c1c].> InvalidTransitionException : <<throws>>
+ProblemHandler .[#b91c1c].> InvalidTransitionException : <<catches>>
+' διάταξη σε επίπεδα: web → service → domain / persistence
+TicketController -[hidden]down- TicketService
+ITicketService -[hidden]down- Ticket
+TicketService -[hidden]down- TicketRepository
+@enduml
