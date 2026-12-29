@@ -15,6 +15,7 @@
 | **Π7** Tests σε κείμενο | [`d7-tests/`](d7-tests/README.md) | state machine, test cases, Gherkin, ιχνηλασιμότητα | επιλογής |
 | **Π8** Αίτημα αλλαγής | [`d8-change/`](d8-change/README.md) | ένα αίτημα GDPR, από την ανάλυση επίπτωσης ως τα νέα μοντέλα | επιλογής |
 | *Bonus του Π6* | [`../helpdesk-api/`](../helpdesk-api/README.md) | μέρος του API σε Spring Boot | προαιρετικό |
+| *Μοντέλο SysML* | [`sysml/`](sysml/README.md) | μέρος του συστήματος σε SysML v2, για το Παράρτημα Δ του βιβλίου | δεν ζητείται |
 
 Από τα Π5–Π8 διαλέγετε **τουλάχιστον δύο**. Τι ακριβώς ζητείται και πώς βαθμολογείται το λέει **πάντα** η εκφώνηση της εργασίας· αν κάτι εδώ διαφέρει, ισχύει η εκφώνηση.
 
@@ -66,6 +67,7 @@
 | `.bpmn` | Camunda Modeler ή [demo.bpmn.io](https://demo.bpmn.io) | Problems: 0 errors, token simulation |
 | `openapi.yaml` | [Swagger Editor](https://editor.swagger.io) | `npx @redocly/cli lint docs/d6-api/openapi.yaml` |
 | `.feature` | οποιοσδήποτε editor, με επέκταση Gherkin | ένα «Όταν» σε κάθε σενάριο |
+| `.sysml` | Jupyter με kernel SysML ([οδηγίες](sysml/README.md)) | τυπώνει `Package Helpdesk` |
 
 ## Ποια έκδοση ακολουθεί κάθε παραδοτέο
 
