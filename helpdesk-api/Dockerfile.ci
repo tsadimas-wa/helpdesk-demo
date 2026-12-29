@@ -1,0 +1,9 @@
+# Για το CI: το jar υπάρχει ήδη (./mvnw package) και πέρασε τα tests.
+#   docker build -f Dockerfile.ci -t helpdesk-api:0.1 .
+FROM eclipse-temurin:25-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+USER app
+WORKDIR /app
+COPY target/helpdesk-api-*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

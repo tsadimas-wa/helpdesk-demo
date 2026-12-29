@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: helpdesk-api
+  # Χωρίς Docker: H2 στη μνήμη σε συμβατότητα PostgreSQL.
+  # Με Docker: το spring-boot-docker-compose σηκώνει το compose.yaml και ΑΝΤΙΚΑΘΙΣΤΑ αυτό το URL.
+  datasource:
+    url: jdbc:h2:mem:helpdesk;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+  jpa:
+    # Το σχήμα το φτιάχνει το Flyway· το Hibernate μόνο ελέγχει ότι ταιριάζει.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+helpdesk:
+  jwt:
+    # Μόνο για ανάπτυξη! Σε παραγωγή: μεταβλητή περιβάλλοντος HELPDESK_JWT_SECRET.
+    secret: change-me-this-is-a-dev-only-secret-of-32+bytes
+    ttl: 1h
+  notifications:
+    channel: log
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    gr.uniwa.helpdesk: debug

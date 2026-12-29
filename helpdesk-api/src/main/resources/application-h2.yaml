@@ -1,0 +1,5 @@
+# ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2   → χωρίς Docker, βάση H2 στη μνήμη
+spring:
+  docker:
+    compose:
+      enabled: false

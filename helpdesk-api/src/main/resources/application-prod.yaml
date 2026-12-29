@@ -1,0 +1,19 @@
+# Παραγωγή: όλα τα μυστικά από μεταβλητές περιβάλλοντος, ποτέ στο git.
+spring:
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+helpdesk:
+  jwt:
+    secret: ${HELPDESK_JWT_SECRET}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
