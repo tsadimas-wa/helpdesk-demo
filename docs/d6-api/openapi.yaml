@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Helpdesk — Tickets API
-  version: 1.1.3
+  version: 1.1.4
   description: |
     REST API της υπηρεσίας tickets (module **Tickets** του API Application, Π3).
     Υπόδειγμα για το Π6. Οι μεταβάσεις ακολουθούν τον πίνακα της §5.2 της
@@ -34,6 +34,12 @@ info:
     διαγραφής]». Το `requesterEmail` ενός ανωνυμοποιημένου πελάτη
     απορρίπτεται, όπως κάθε email που δεν ανήκει σε ενεργό πελάτη (FR-16).
     Κανένα σχήμα και κανένας κωδικός δεν άλλαξε.
+
+    **1.1.4** (προδιαγραφή 2.14): διορθώσεις στη σύμβαση, πριν δημοσιευτεί.
+    Απάντηση `400` για αριθμό ticket με λάθος μορφή σε κάθε operation με
+    `{number}`· παράδειγμα `409` για κλειστό ticket· `maxLength` στο
+    `agentId`· το ιστορικό απαντά `403`, όχι `404`, στον πελάτη που ζητά
+    το ιστορικό ticket του οργανισμού του (FR-61).
   contact:
     name: Ομάδα Helpdesk
   license:
@@ -227,6 +233,8 @@ paths:
                 escalated: false
                 createdAt: '2026-12-02T08:14:05Z'
                 updatedAt: '2026-12-02T08:31:40Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -275,6 +283,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -324,6 +334,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -406,6 +418,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/TicketUpdated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -476,6 +490,8 @@ paths:
                   body: Μπορείτε να μας στείλετε το ακριβές μήνυμα λάθους;
                   visibility: PUBLIC
                   createdAt: '2026-12-02T08:40:12Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -540,7 +556,7 @@ paths:
       tags: [History]
       operationId: listTicketEvents
       summary: Ιστορικό του ticket (FR-60, FR-61)
-      description: Μόνο για το προσωπικό· ο πελάτης παίρνει `404`. Δεν υπάρχει endpoint αλλαγής ή διαγραφής.
+      description: Μόνο για το προσωπικό. Ο πελάτης παίρνει `403` για ticket του οργανισμού του και `404` για ticket άλλου (NFR-09). Δεν υπάρχει endpoint αλλαγής ή διαγραφής.
       responses:
         '200':
           description: Τα γεγονότα, με χρονολογική σειρά
@@ -556,8 +572,12 @@ paths:
                   newValue: IN_PROGRESS
                   actor: Νίκος Π.
                   occurredAt: '2026-12-02T08:31:40Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -676,6 +696,7 @@ components:
       properties:
         agentId:
           type: string
+          maxLength: 50
 
     CommentedActionRequest:
       type: object
@@ -929,6 +950,14 @@ components:
                 title: Το ticket το ανέλαβε ήδη άλλος
                 status: 409
                 code: ALREADY_CLAIMED
+            ticketClosed:
+              summary: Το ticket είναι κλειστό (BR-02)
+              value:
+                type: https://helpdesk.example.gr/problems/ticket-closed
+                title: Το ticket είναι κλειστό
+                status: 409
+                code: TICKET_CLOSED
+                detail: Ένα κλειστό ticket δεν αλλάζει· ανοίξτε νέο.
             concurrentModification:
               summary: Το ticket άλλαξε στο μεταξύ (optimistic locking)
               value:

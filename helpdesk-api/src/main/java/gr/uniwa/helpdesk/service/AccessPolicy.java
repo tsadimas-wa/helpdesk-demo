@@ -11,11 +11,12 @@ public class AccessPolicy {
         return u.isAgent() || t.getCustomer().getId().equals(u.id());
     }
 
-    public boolean isOwner(Ticket t, CurrentUser u) {
-        return t.getCustomer().getId().equals(u.id());
+    /** Αλλαγή κατάστασης: κάθε agent της ομάδας του ticket (§2). Το project δεν έχει ομάδες, άρα κάθε agent. */
+    public boolean canHandle(Ticket t, CurrentUser u) {
+        return u.isAgent();
     }
 
-    public boolean isAssignee(Ticket t, CurrentUser u) {
-        return t.getAssignee() != null && t.getAssignee().getId().equals(u.id());
+    public boolean isOwner(Ticket t, CurrentUser u) {
+        return t.getCustomer().getId().equals(u.id());
     }
 }

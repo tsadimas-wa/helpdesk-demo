@@ -15,12 +15,12 @@ public class Ticket {
     private Long id;
 
     @Column(nullable = false, unique = true, length = 20)
-    private String number;                       // π.χ. HD-2026-000042
+    private String number;                       // π.χ. HD-2026-00042
 
     @Column(nullable = false, length = 200)
     private String title;
 
-    @Column(nullable = false, length = 4000)
+    @Column(nullable = false, length = 5000)
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -82,6 +82,9 @@ public class Ticket {
     }
 
     public void confirm(Instant now) {
+        if (status != TicketStatus.RESOLVED) {   // και το PENDING πηγαίνει στο CLOSED, αλλά μόνο μετά από 14 ημέρες
+            throw new InvalidTransitionException(status, TicketStatus.CLOSED);
+        }
         moveTo(TicketStatus.CLOSED, now);
     }
 

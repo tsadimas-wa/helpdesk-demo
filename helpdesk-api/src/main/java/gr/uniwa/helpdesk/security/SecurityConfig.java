@@ -30,7 +30,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/tickets").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.POST, "/api/tickets/*/claim", "/api/tickets/*/resolve")
-                            .hasAnyRole("AGENT", "ADMIN")
+                            .hasRole("AGENT")
                         .anyRequest().authenticated())
                 // Κάθε αίτημα φέρει "Authorization: Bearer <JWT>" που ελέγχει το BearerTokenAuthenticationFilter.
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(rolesFromJwt())))

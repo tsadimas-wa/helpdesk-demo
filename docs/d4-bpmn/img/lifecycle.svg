@@ -70,6 +70,7 @@
 <rect x="1030" y="166" width="48" height="14" rx="2" fill="#ffffff"/><text x="1054" y="177" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">7 ημ.</text>
 <rect x="1112" y="190" width="32" height="14" rx="2" fill="#ffffff"/><text x="1128" y="201" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">ναι</text>
 <rect x="1050" y="344" width="68" height="14" rx="2" fill="#ffffff"/><text x="1084" y="355" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">→ Closed</text>
+<rect x="959" y="336" width="52" height="14" rx="2" fill="#ffffff"/><text x="985" y="347" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Closed</text>
 </g>
 <g id="nodes">
 <circle cx="96" cy="120" r="15" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>

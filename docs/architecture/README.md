@@ -150,7 +150,7 @@ docs/
 | Στοιχείο | Στο διάγραμμα | NFR / ADR |
 |---|---|---|
 | Πλήθος αντιγράφων | 2 app nodes · PostgreSQL primary + standby · RabbitMQ cluster ×3 | NFR-04 (διαθεσιμότητα), ADR-013 |
-| Communication paths με πρωτόκολλο | HTTPS, HTTP, SQL/TLS, AMQP/TLS, S3/HTTPS, SMTP/STARTTLS (VPN) | NFR-07 (TLS: τερματίζει στον Traefik· από εκεί ως τα app nodes HTTP μέσα στο ιδιωτικό δίκτυο) |
+| Communication paths με πρωτόκολλο | HTTPS, SQL/TLS, AMQP/TLS, S3/HTTPS, SMTP/STARTTLS (VPN) | NFR-07 (το TLS τερματίζει στον Traefik, που ανοίγει νέα σύνδεση HTTPS ως τα app nodes) |
 | Τοποθεσία δεδομένων | Όλα μέσα στο «EU region» | NFR-10, C-01, ADR-013 |
 | Ό,τι δεν είναι στο R1 | Object storage με διακεκομμένο περίγραμμα, «R2, IF-04» | — |
 

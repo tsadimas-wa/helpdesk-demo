@@ -39,8 +39,8 @@ node "Εταιρικός SMTP" as smtp <<on-prem>>
 
 ' Communication paths: γραμμή χωρίς βέλος, ετικέτα = πρωτόκολλο
 pc -- lb : HTTPS
-lb -- n1 : HTTP
-lb -- n2 : HTTP
+lb -- n1 : HTTPS
+lb -- n2 : HTTPS
 n1 -- db : SQL/TLS
 n2 -- db : SQL/TLS
 n1 -- mq : AMQP/TLS

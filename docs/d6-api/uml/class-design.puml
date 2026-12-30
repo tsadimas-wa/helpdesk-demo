@@ -39,17 +39,23 @@ package "web" {
 
 package "service" {
   interface ITicketService {
-    + create(cmd: CreateTicketRequest, by: CurrentUser): Ticket
+    + create(cmd: CreateTicketCommand, by: CurrentUser): Ticket
     + claim(number: String, by: CurrentUser): Ticket
     + resolve(number: String, comment: String, by: CurrentUser): Ticket
     + addComment(number: String, body: String, v: Visibility, by: CurrentUser): Comment
   }
   class TicketService <<Service>> {
-    + create(cmd: CreateTicketRequest, by: CurrentUser): Ticket
+    + create(cmd: CreateTicketCommand, by: CurrentUser): Ticket
     + claim(number: String, by: CurrentUser): Ticket
     + resolve(number: String, comment: String, by: CurrentUser): Ticket
     + addComment(number: String, body: String, v: Visibility, by: CurrentUser): Comment
     - load(number: String, by: CurrentUser): Ticket
+  }
+  class CreateTicketCommand <<record>> {
+    + title: String
+    + description: String
+    + category: Category
+    + priority: Priority
   }
   interface AccessPolicy {
     + canSee(t: Ticket, u: CurrentUser): boolean
@@ -70,12 +76,13 @@ package "domain" {
     - priority: Priority
     - status: TicketStatus
     - organizationId: Long
+    - requesterId: Long
     - teamId: Long
     - assigneeId: Long [0..1]
     - escalated: boolean
     - createdAt: Instant
     - resolvedAt: Instant [0..1]
-    + {static} open(cmd, customer: CurrentUser, team: Long, n: TicketNumber): Ticket
+    + {static} open(n: TicketNumber, title, description, category, priority, requesterId, orgId, teamId): Ticket
     + claim(agentId: Long): void
     + assign(agentId: Long): void
     + release(): void
@@ -139,6 +146,8 @@ package "history" <<module>> {
 TicketController .[#1d4ed8].> ITicketService : <<use>>
 TicketController .[#1d4ed8].> CreateTicketRequest
 TicketController .[#1d4ed8].> TicketResponse
+TicketController .[#1d4ed8].> CreateTicketCommand
+ITicketService .[#1d4ed8].> CreateTicketCommand
 TicketService .[#15803d,thickness=2].|> ITicketService
 TicketService --> "1" TicketRepository
 TicketService --> "1" CommentRepository

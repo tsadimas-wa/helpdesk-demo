@@ -19,7 +19,7 @@ public class Comment {
     @JoinColumn(name = "author_id")
     private AppUser author;
 
-    @Column(nullable = false, length = 4000)
+    @Column(nullable = false, length = 5000)
     private String body;
 
     @Enumerated(EnumType.STRING)

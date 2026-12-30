@@ -53,7 +53,7 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ProblemDetail concurrentUpdate(OptimisticLockingFailureException e) {
-        return problem(HttpStatus.CONFLICT, "CONCURRENT_UPDATE",
+        return problem(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION",
                 "Το ticket άλλαξε στο μεταξύ από άλλον χρήστη· φορτώστε το ξανά");
     }
 

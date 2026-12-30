@@ -10,14 +10,16 @@ Accepted (Sprint 1)
 
 ## Απόφαση
 - Το API δημοσιεύει σε ένα **topic exchange** του RabbitMQ, το `helpdesk.events`.
-- Κάθε event έχει **routing key**: `ticket.created`, `ticket.status.changed`, `ticket.assigned`, `comment.public`, `comment.internal`.
+- Κάθε event έχει **routing key**: `ticket.created`, `ticket.status.changed`, `ticket.assigned`, `ticket.priority.changed`, `comment.public`, `comment.internal`.
 - Κάθε καταναλωτής έχει **δική του ουρά**, με bindings:
 
   | Ουρά | Bindings | Καταναλωτής | Release |
   |---|---|---|---|
   | `q.notifications` | `ticket.#`, `comment.public` | Notification Worker | R1 |
-  | `q.sla` | `ticket.created`, `ticket.status.*` | Camunda / SLA | R2 |
+  | `q.sla` | `ticket.#`, `comment.public` | Camunda / SLA | R2 |
   | `q.reporting` | `#` | Reporting | R3 |
+
+- Η `q.sla` χρειάζεται και το `comment.public`: το πρώτο δημόσιο σχόλιο του agent είναι η πρώτη απόκριση (§6). Από τα `ticket.#`, η επανανάθεση σβήνει τη σήμανση «κλιμακωμένο» (BR-12) και η αλλαγή προτεραιότητας αλλάζει τις προθεσμίες (§6).
 
 ## Συνέπειες
 - \+ Χαλαρή σύζευξη: νέος καταναλωτής = νέα ουρά με bindings, χωρίς αλλαγή στο API.

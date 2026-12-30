@@ -33,7 +33,7 @@ curl -i localhost:8080/api/tickets -H "Authorization: Bearer $TOKEN" -H 'Content
 | GET | `/api/tickets?page=&size=&sort=` | όλοι | ο πελάτης βλέπει μόνο τα δικά του |
 | GET | `/api/tickets/{number}` | όλοι | 404 αν δεν επιτρέπεται να το δει |
 | POST | `/api/tickets/{number}/claim` | AGENT | 409 `ALREADY_CLAIMED` / `INVALID_TRANSITION` |
-| POST | `/api/tickets/{number}/resolve` | AGENT (ο assignee) | σώμα `{"comment": "..."}` |
+| POST | `/api/tickets/{number}/resolve` | AGENT | σώμα `{"comment": "..."}` |
 | POST | `/api/tickets/{number}/confirm` | CUSTOMER (ο κάτοχος) | RESOLVED → CLOSED |
 | GET/POST | `/api/tickets/{number}/comments` | όλοι | `INTERNAL` μόνο για agents |
 
@@ -51,7 +51,7 @@ src/main/java/gr/uniwa/helpdesk/
 └── notify/       TicketNotifier (log / email, επιλογή με property)
 src/main/resources/
 ├── application.yaml, application-h2.yaml, application-prod.yaml
-└── db/migration/V1__init.sql
+└── db/migration/V1__init.sql, V2__description_5000.sql, V3__comment_5000.sql
 ```
 
 Για παραγωγή (`SPRING_PROFILES_ACTIVE=prod`): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `HELPDESK_JWT_SECRET` (≥ 32 bytes).

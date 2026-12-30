@@ -13,13 +13,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.Year;
+import java.time.ZoneId;
 import java.util.EnumSet;
 import java.util.List;
 
 @Service
 @Transactional                                   // κάθε public μέθοδος = μία συναλλαγή
 public class TicketService {
+
+    private static final ZoneId ATHENS = ZoneId.of("Europe/Athens");   // το έτος του αριθμού (FR-11)
 
     private final TicketRepository tickets;
     private final CommentRepository comments;
@@ -42,7 +44,7 @@ public class TicketService {
     public Ticket create(String title, String description, Priority priority, CurrentUser by) {
         AppUser customer = users.findById(by.id()).orElseThrow();
         Instant now = clock.instant();
-        String number = "HD-%d-%06d".formatted(Year.now(clock).getValue(), tickets.nextNumber());
+        String number = "HD-%d-%05d".formatted(now.atZone(ATHENS).getYear(), tickets.nextNumber());
         Ticket ticket = tickets.save(Ticket.open(number, title, description, priority, customer, now));
         notifier.ticketChanged(ticket, "created");
         return ticket;
@@ -70,8 +72,8 @@ public class TicketService {
 
     public Ticket resolve(String number, String comment, CurrentUser by) {
         Ticket ticket = load(number, by);
-        if (!access.isAssignee(ticket, by)) {
-            throw new AccessDeniedException("Μόνο ο agent που το έχει αναλάβει μπορεί να το επιλύσει");
+        if (!access.canHandle(ticket, by)) {
+            throw new AccessDeniedException("Μόνο agent μπορεί να επιλύσει ένα ticket");
         }
         Instant now = clock.instant();
         comments.save(ticket.addComment(users.getReferenceById(by.id()), comment, Visibility.PUBLIC, now));

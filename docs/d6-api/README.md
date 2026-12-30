@@ -100,7 +100,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 | Ερώτηση για το endpoint | Αν ναι, δηλώνετε |
 |---|---|
 | Χρειάζεται ταυτοποίηση; (σχεδόν πάντα) | `401` |
-| Έχει σώμα, ή παραμέτρους με όρια; | `400` |
+| Έχει σώμα, ή παραμέτρους με όρια ή μορφή (και το `{id}`); | `400` |
 | Έχει `{id}` στο path; | `404` |
 | Επιτρέπεται μόνο σε κάποιους ρόλους ή μόνο στον «ιδιοκτήτη»; | `403` |
 | Αλλάζει κατάσταση, ή μπορεί να συγκρουστεί με ταυτόχρονη αλλαγή; | `409` |
@@ -143,14 +143,14 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 
 «—»: η ενέργεια υπάρχει στο Π5 ή στην §5.2, αλλά όχι ως χωριστό user task του Π4.
 
-**Μεταβάσεις χωρίς endpoint:** Pending → Closed (14 ημέρες) και Resolved → Closed (7 ημέρες χωρίς απάντηση). Τις κάνει περιοδική εργασία του server, με χρήστη «σύστημα» στο ιστορικό (§5.2). Η μεταφορά σε άλλον agent ή ομάδα (FR-25) και τα συνημμένα (FR-14) είναι **R2**: δεν είναι σε αυτή την έκδοση του API.
+**Μεταβάσεις χωρίς endpoint:** Pending → Closed (14 ημέρες) και Resolved → Closed (7 ημέρες χωρίς απάντηση). Τις κάνει περιοδική εργασία του server, με χρήστη «σύστημα» στο ιστορικό (§5.2). Οι Pending → In Progress και Pending → Open (BR-17) γίνονται μέσα στο `addComment`, και η In Progress → Open με την απενεργοποίηση ενός agent γίνεται από τη διαχείριση χρηστών (FR-04). Η μεταφορά σε άλλον agent ή ομάδα (FR-25), τα συνημμένα (FR-14), η σύνδεση με Closed ticket (FR-17) και το φίλτρο ημερομηνίας της FR-15 είναι **R2**: δεν είναι σε αυτή την έκδοση του API.
 
 ## 3. Κανόνες σχεδίασης του API
 
 | Θέμα | Απόφαση | Γιατί |
 |---|---|---|
 | **Πόροι** | `/tickets`, `/tickets/{number}`, `/comments`, `/events` · ουσιαστικά στον πληθυντικό, kebab-case | REST επιπέδου 2 (Richardson) |
-| **Δημόσιο id** | Ο αριθμός `HD-2026-00042` (FR-11), με `pattern: ^HD-\d{4}-\d{5}$` · το id της βάσης δεν εμφανίζεται | Σταθερό, αναγνώσιμο, δεν αποκαλύπτει πλήθος |
+| **Δημόσιο id** | Ο αριθμός `HD-2026-00042` (FR-11), με `pattern: ^HD-\d{4}-\d{5}$` · το id της βάσης δεν εμφανίζεται | Σταθερό, αναγνώσιμο, δεν δένει τη σύμβαση με το σχήμα της βάσης |
 | **Μεταβάσεις** | Μία ενέργεια `POST` ανά μετάβαση της §5.2 · το `PATCH` αλλάζει **μόνο** την προτεραιότητα | [ADR-015](../adr/0015-transitions-as-actions.md) |
 | **Δημιουργία** | `201 Created` + `Location` · κεφαλίδα **`Idempotency-Key`** υποχρεωτική, στο ticket **και** στο σχόλιο | ADR-007, BR-08 |
 | **Ταυτόχρονη ανάληψη** | Ατομικό `UPDATE … WHERE status='OPEN' AND assignee_id IS NULL` → `409 ALREADY_CLAIMED` | ADR-009, BR-03 |
@@ -179,7 +179,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 
 ## 4. Το OpenAPI
 
-Αρχείο: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, έκδοση 1.1.3 της σύμβασης) · **14 operations** σε 11 paths · 16 schemas · 8 κοινές απαντήσεις στα `components/responses`.
+Αρχείο: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, έκδοση 1.1.4 της σύμβασης) · **14 operations** σε 11 paths · 16 schemas · 8 κοινές απαντήσεις στα `components/responses`.
 
 | Ομάδα (tag) | Operations |
 |---|---|
@@ -191,7 +191,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 **Κοινά στοιχεία** (`components`):
 - **parameters:** `TicketNumber` (path, με pattern), `IdempotencyKey` (header, uuid), `Page`, `Size`
 - **schemas:** `CreateTicketRequest`, `ChangePriorityRequest`, `AssignRequest`, `CommentedActionRequest`, `CommentRequest` (requests, όλα με `additionalProperties: false`) · `Ticket`, `TicketSummary`, `TicketPage`, `Comment`, `TicketEvent`, `UserRef` (responses) · `TicketStatus`, `Category`, `Priority`, `Visibility` (enums) · `Problem` (RFC 9457 με `code` και `errors`)
-- **responses:** `TicketUpdated` (200 των μεταβάσεων), `ValidationError` (400), `Unauthorized` (401), `Forbidden` (403), `NotFound` (404), `Conflict` (409, με παραδείγματα `invalidTransition`, `alreadyClaimed` και `concurrentModification`), `IdempotencyMismatch` (422), `TooManyRequests` (429, με `Retry-After`)
+- **responses:** `TicketUpdated` (200 των μεταβάσεων), `ValidationError` (400), `Unauthorized` (401), `Forbidden` (403), `NotFound` (404), `Conflict` (409, με παραδείγματα `invalidTransition`, `alreadyClaimed`, `ticketClosed` και `concurrentModification`), `IdempotencyMismatch` (422), `TooManyRequests` (429, με `Retry-After`)
 - **securitySchemes:** `bearerAuth` (JWT), `apiKey` (`X-API-Key`)
 
 **Παραδείγματα:** κάθε operation έχει παράδειγμα **request** (αν έχει σώμα) και **response** για την επιτυχία, με τα δεδομένα του σεναρίου της προδιαγραφής (`HD-2026-00042`, «Δεν φτάνουν τα email ειδοποιήσεων», Alfa ΑΕ). Τα σφάλματα έχουν παραδείγματα στις κοινές απαντήσεις.
@@ -286,7 +286,7 @@ npx @redocly/cli lint docs/d6-api/openapi.yaml
 
 **Αποφάσεις που φαίνονται στο διάγραμμα:**
 - **Rich domain:** το `Ticket` έχει μία μέθοδο ανά μετάβαση (`claim`, `resolve`, `reopen`…) και **κανέναν** public setter της κατάστασης. Ο πίνακας της §5.2 είναι δεδομένα μέσα στο enum `TicketStatus`.
-- **DTO ≠ entity:** τα `CreateTicketRequest` και `TicketResponse` είναι records του πακέτου web· το entity `Ticket` δεν φεύγει ποτέ ως JSON.
+- **DTO ≠ entity:** τα `CreateTicketRequest` και `TicketResponse` είναι records του πακέτου web· ο controller μετατρέπει το πρώτο σε `CreateTicketCommand`, record του service, ώστε το service να μην εξαρτάται από το web· το entity `Ticket` δεν φεύγει ποτέ ως JSON.
 - **Αναφορά με id ανάμεσα σε modules:** το `Ticket` κρατά `assigneeId: Long [0..1]`, όχι `User` (ο χρήστης ανήκει στο Identity & Access).
 - **Interfaces για ό,τι αλλάζει ή περνά όρια modules:** `ITicketService` (το προσφέρει το module, Π3 §3.5), `IHistory`, `AccessPolicy`, `TicketNumberGenerator`.
 

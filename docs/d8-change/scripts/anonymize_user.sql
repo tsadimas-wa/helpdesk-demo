@@ -1,7 +1,7 @@
 -- docs/d8-change/scripts/anonymize_user.sql   (CR-01, FR-62, ADR-019)
 -- Εκτέλεση μόνο από το pipeline: psql -v user_id=… -v dpo_ref=…
 -- Η εγγραφή στο μητρώο γίνεται από το job ΠΡΙΝ από αυτό το script.
--- Ιδεμποτές: δεύτερη εκτέλεση δεν αλλάζει τίποτα.
+-- Idempotent: δεύτερη εκτέλεση δεν αλλάζει τίποτα.
 BEGIN;
 
 UPDATE app_user

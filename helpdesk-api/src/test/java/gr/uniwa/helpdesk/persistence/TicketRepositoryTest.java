@@ -27,11 +27,11 @@ class TicketRepositoryTest {
     @Test
     void findByNumberLoadsCustomerEagerlyViaEntityGraph() {
         AppUser maria = em.persist(new AppUser("maria", "Μαρία", "x", Role.CUSTOMER));
-        tickets.save(Ticket.open("HD-2026-000001", "Τίτλος", "Περιγραφή", Priority.LOW, maria, Instant.now()));
+        tickets.save(Ticket.open("HD-2026-00001", "Τίτλος", "Περιγραφή", Priority.LOW, maria, Instant.now()));
         em.flush();
         em.clear();                               // άδειασε το persistence context: θα διαβάσει από τη βάση
 
-        Ticket found = tickets.findByNumber("HD-2026-000001").orElseThrow();
+        Ticket found = tickets.findByNumber("HD-2026-00001").orElseThrow();
         em.clear();                               // detached: χωρίς @EntityGraph εδώ θα είχαμε LazyInitializationException
 
         assertThat(found.getCustomer().getDisplayName()).isEqualTo("Μαρία");
@@ -41,12 +41,12 @@ class TicketRepositoryTest {
     void customersSeeOnlyTheirOwnTickets() {
         AppUser maria = em.persist(new AppUser("maria", "Μαρία", "x", Role.CUSTOMER));
         AppUser nikos = em.persist(new AppUser("nikos", "Νίκος", "x", Role.CUSTOMER));
-        tickets.save(Ticket.open("HD-2026-000001", "α", "α", Priority.LOW, maria, Instant.now()));
-        tickets.save(Ticket.open("HD-2026-000002", "β", "β", Priority.LOW, nikos, Instant.now()));
+        tickets.save(Ticket.open("HD-2026-00001", "α", "α", Priority.LOW, maria, Instant.now()));
+        tickets.save(Ticket.open("HD-2026-00002", "β", "β", Priority.LOW, nikos, Instant.now()));
 
         var page = tickets.findByCustomerId(maria.getId(), PageRequest.of(0, 10));
 
-        assertThat(page.getContent()).extracting(Ticket::getNumber).containsExactly("HD-2026-000001");
+        assertThat(page.getContent()).extracting(Ticket::getNumber).containsExactly("HD-2026-00001");
     }
 
     @Test

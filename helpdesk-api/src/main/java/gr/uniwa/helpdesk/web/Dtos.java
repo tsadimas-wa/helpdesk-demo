@@ -3,7 +3,7 @@ package gr.uniwa.helpdesk.web;
 import gr.uniwa.helpdesk.domain.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.CodePointLength;
 import org.springframework.data.domain.Page;
 
 import java.time.Instant;
@@ -19,14 +19,21 @@ final class Dtos {
 }
 
 record CreateTicketRequest(
-        @NotBlank @Size(max = 200) String title,
-        @NotBlank @Size(max = 4000) String description,
-        @NotNull Priority priority) { }
+        @NotNull @CodePointLength(min = 5, max = 120) String title,
+        @NotNull @CodePointLength(min = 10, max = 5000) String description,
+        @NotNull Priority priority) {
 
-record ResolveRequest(@NotBlank @Size(max = 4000) String comment) { }
+    /** FR-10: τα κενά στην αρχή και στο τέλος αφαιρούνται ΠΡΙΝ από τον έλεγχο του μήκους. */
+    CreateTicketRequest {
+        title = title == null ? null : title.strip();
+        description = description == null ? null : description.strip();
+    }
+}
+
+record ResolveRequest(@NotBlank @CodePointLength(max = 5000) String comment) { }
 
 record CommentRequest(
-        @NotBlank @Size(max = 4000) String body,
+        @NotBlank @CodePointLength(max = 5000) String body,
         @NotNull Visibility visibility) { }
 
 record UserRef(Long id, String displayName) {

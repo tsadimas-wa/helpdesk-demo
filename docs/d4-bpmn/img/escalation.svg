@@ -38,7 +38,7 @@
 <path d="M810,124 L840,124" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
 <path d="M915,152 L915,396" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
 <path d="M990,421 L1022,421" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
-<path d="M966,461 L966,484 Q966,492 958,492 L890,492" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
+<path d="M966,381 L966,348 Q966,340 974,340 L1029,340 Q1037,340 1037,332 L1037,141" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#seq)"/>
 <path d="M250,380 L250,318" fill="none" stroke="#555555" stroke-width="1.2" stroke-dasharray="2,3"/>
 </g>
 <g id="labels">
@@ -50,7 +50,7 @@
 <rect x="726" y="178" width="80" height="14" rx="2" fill="#ffffff"/><text x="766" y="189" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">λήξη επίλ.</text>
 <rect x="640" y="400" width="192" height="14" rx="2" fill="#ffffff"/><text x="736" y="411" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">επανανάθεση, προτεραιότητα</text>
 <rect x="676" y="414" width="156" height="14" rx="2" fill="#ffffff"/><text x="754" y="425" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">ή επικοινωνία (BR-12)</text>
-<rect x="902" y="466" width="52" height="14" rx="2" fill="#ffffff"/><text x="928" y="477" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">2 ώρες</text>
+<rect x="978" y="344" width="52" height="14" rx="2" fill="#ffffff"/><text x="1004" y="355" fill="#5a5a5a" font-size="11.5" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">2 ώρες</text>
 </g>
 <g id="nodes">
 <text x="76" y="295" fill="#222222" font-size="16" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">…</text>
@@ -103,11 +103,13 @@
 <circle cx="1037" cy="421" r="15" fill="#ffffff" stroke="#222222" stroke-width="3.4"/>
 <text x="1037" y="450.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">σήμανση</text>
 <text x="1037" y="464.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">σβήνει</text>
-<circle cx="966" cy="446" r="15" fill="#ffffff" stroke="#222222" stroke-width="1.2" stroke-dasharray="4,2.5"/><circle cx="966" cy="446" r="12" fill="none" stroke="#222222" stroke-width="1.2" stroke-dasharray="4,2.5"/>
-<circle cx="966" cy="446" r="8.6" fill="#ffffff" stroke="#222222" stroke-width="1.2"/><path d="M972.7,446.0 L974.6,446.0 M971.8,449.4 L973.4,450.3 M969.4,451.8 L970.3,453.4 M966.0,452.7 L966.0,454.6 M962.6,451.8 L961.7,453.4 M960.2,449.4 L958.6,450.3 M959.3,446.0 L957.4,446.0 M960.2,442.6 L958.6,441.7 M962.6,440.2 L961.7,438.6 M966.0,439.3 L966.0,437.4 M969.4,440.2 L970.3,438.6 M971.8,442.6 L973.4,441.7" stroke="#222222" stroke-width="0.8"/><path d="M966,440.7 L966,446 L970.3,446" fill="none" stroke="#222222" stroke-width="1.2"/>
-<circle cx="875" cy="492" r="15" fill="#ffffff" stroke="#222222" stroke-width="3.4"/>
-<rect x="867.5" y="486.75" width="15" height="10.5" fill="#222222" stroke="#222222" stroke-width="1.1"/><path d="M867.5,486.75 L875,493.05 L882.5,486.75" fill="none" stroke="#ffffff" stroke-width="1.1"/>
-<text x="852" y="497" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="end">Διευθυντής (BR-13)</text>
+<circle cx="966" cy="396" r="15" fill="#ffffff" stroke="#222222" stroke-width="1.2" stroke-dasharray="4,2.5"/><circle cx="966" cy="396" r="12" fill="none" stroke="#222222" stroke-width="1.2" stroke-dasharray="4,2.5"/>
+<circle cx="966" cy="396" r="8.6" fill="#ffffff" stroke="#222222" stroke-width="1.2"/><path d="M972.7,396.0 L974.6,396.0 M971.8,399.4 L973.4,400.3 M969.4,401.8 L970.3,403.4 M966.0,402.7 L966.0,404.6 M962.6,401.8 L961.7,403.4 M960.2,399.4 L958.6,400.3 M959.3,396.0 L957.4,396.0 M960.2,392.6 L958.6,391.7 M962.6,390.2 L961.7,388.6 M966.0,389.3 L966.0,387.4 M969.4,390.2 L970.3,388.6 M971.8,392.6 L973.4,391.7" stroke="#222222" stroke-width="0.8"/><path d="M966,390.7 L966,396 L970.3,396" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="1037" cy="126" r="15" fill="#ffffff" stroke="#222222" stroke-width="3.4"/>
+<rect x="1029.5" y="120.75" width="15" height="10.5" fill="#222222" stroke="#222222" stroke-width="1.1"/><path d="M1029.5,120.75 L1037,127.05 L1044.5,120.75" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+<text x="1037" y="72.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Διευθυντής</text>
+<text x="1037" y="87.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">ειδοποιήθηκε</text>
+<text x="1037" y="102.5" fill="#222222" font-size="11.5" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">(BR-13)</text>
 <path d="M132,380 H122 V466 H132" fill="none" stroke="#555555" stroke-width="1.2"/>
 <text x="130" y="395" fill="#5a5a5a" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Η ανάληψη ή ανάθεση ολοκληρώνει το task: οι timers</text>
 <text x="130" y="410" fill="#5a5a5a" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">που δεν έχουν λήξει ακυρώνονται, και ο Διευθυντής</text>

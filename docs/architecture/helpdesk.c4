@@ -170,7 +170,7 @@ model {
   controllers -> identity 'ποιος είναι; τι επιτρέπεται;'
   controllers -> tickets 'εντολές'
   tickets -> history 'καταγράφει'
-  tickets -> sla 'πολιτικές SLA'
+  sla -> tickets 'προθεσμίες'
   sla -> repositories 'διαβάζει πολιτικές SLA (FR-43)'
   tickets -> repositories 'αποθηκεύει'
   history -> repositories 'αποθηκεύει'
