@@ -126,7 +126,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 |---|---|---|---|---|
 | Δημιουργία ticket | «Υποβολή ticket» · P2 | `POST /tickets` | `createTicket` | FR-10, FR-11, FR-12, FR-16 |
 | — | «Τα tickets μου» · P1 | `GET /tickets` | `listTickets` | FR-13, FR-15, FR-03 |
-| — | Ουρά ομάδας · C1 | `GET /tickets?status=OPEN` | `listTickets` | FR-20 |
+| — | Ουρά ομάδας · C1 | `GET /tickets?status=OPEN&sort=-priority` | `listTickets` | FR-20 |
 | — | Ticket · P4, C2, S2 | `GET /tickets/{number}` | `getTicket` | FR-13, NFR-09 |
 | Ανάληψη → In Progress | «Ανάληψη» · C1, C2 | `POST /tickets/{number}/claim` | `claimTicket` | FR-21, BR-03, BR-04 |
 | Ανάθεση σε agent → In Progress | «Ανάθεση…» · S2 | `POST /tickets/{number}/assign` | `assignTicket` | FR-26, FR-32 |
@@ -134,7 +134,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 | Αίτημα πληροφοριών → Pending | «Αίτημα πληροφοριών» · C2 | `POST /tickets/{number}/request-info` | `requestInfo` | FR-22, FR-31 |
 | Επίλυση με σχόλιο → Resolved | «Επίλυση…» · C2 | `POST /tickets/{number}/resolve` | `resolveTicket` | FR-22, FR-31, §5.2 |
 | Επιβεβαίωση επίλυσης | «Επιβεβαίωση» · P4 | `POST /tickets/{number}/confirm` | `confirmResolution` | §5.2 |
-| — | «Δεν λύθηκε» · P4 | `POST /tickets/{number}/reopen` | `reopenTicket` | §5.2 |
+| — | «Δεν λύθηκε…» · P4 | `POST /tickets/{number}/reopen` | `reopenTicket` | §5.2 |
 | Απάντηση πελάτη → In Progress | «Απάντηση» · P4 | `POST /tickets/{number}/comments` | `addComment` | FR-23, FR-32, §5.2 |
 | Εργασία στο ticket | Σχόλιο / σημείωση · C2 | `POST /tickets/{number}/comments` | `addComment` | FR-23, FR-24 |
 | — | Σχόλια · P4, C2 | `GET /tickets/{number}/comments` | `listComments` | FR-23, FR-24 |
@@ -155,7 +155,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 | **Δημιουργία** | `201 Created` + `Location` · κεφαλίδα **`Idempotency-Key`** υποχρεωτική, στο ticket **και** στο σχόλιο | ADR-007, BR-08 |
 | **Ταυτόχρονη ανάληψη** | Ατομικό `UPDATE … WHERE status='OPEN' AND assignee_id IS NULL` → `409 ALREADY_CLAIMED` | ADR-009, BR-03 |
 | **Σφάλματα** | `application/problem+json` (RFC 9457), με σταθερό `code` και `errors[]` στο 400 | [ADR-016](../adr/0016-problem-details-errors.md) |
-| **Λίστες** | Πάντα σελίδες: `page` (από 0), `size` (20, μέγιστο 100) · φίλτρα `status`, `category`, `priority`, `assignee` · `sort` με `-` για φθίνουσα | NFR-02, FR-15, FR-20 |
+| **Λίστες** | Οι λίστες tickets πάντα με σελίδες: `page` (από 0), `size` (20, μέγιστο 100) · σχόλια και ιστορικό ενός ticket χωρίς σελίδες, γιατί είναι λίγα · φίλτρα `status`, `category`, `priority`, `assignee` · `sort` με `-` για φθίνουσα · σε ίση προτεραιότητα πρώτο το παλιότερο | NFR-02, FR-15, FR-20 |
 | **Ασφάλεια** | `Bearer` JWT για χρήστες · `X-API-Key` ανά οργανισμό για εξωτερικά συστήματα (IF-02), μόνο σε δημιουργία (με `requesterEmail`, FR-16) και ανάγνωση (tickets και δημόσια σχόλια) · έως 60 αιτήματα/λεπτό ανά key, αλλιώς `429` · ρόλος και οργανισμός **από το token** | FR-01, FR-02, FR-16, IF-02, NFR-20 |
 | **Απομόνωση οργανισμού** | Ticket άλλου οργανισμού → **404**, όχι 403 | NFR-09 |
 | **Request schemas** | `additionalProperties: false` · `maxLength` σε κάθε string | OWASP API3, NFR-08 |
@@ -171,7 +171,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 | 3 | Το ticket υπάρχει **και** το βλέπει ο χρήστης | 404 | `NOT_FOUND` | service + φίλτρο οργανισμού |
 | 4 | Ο ρόλος/η ομάδα επιτρέπει την ενέργεια | 403 | `FORBIDDEN` | service (`AccessPolicy`) |
 | 5 | Η κατάσταση επιτρέπει τη μετάβαση· το ticket δεν άλλαξε στο μεταξύ | 409 | `INVALID_TRANSITION`, `ALREADY_CLAIMED`, `TICKET_CLOSED`, `CONCURRENT_MODIFICATION` | domain (`TicketStatus.canMoveTo`) · `@Version` |
-| — | Ίδιο `Idempotency-Key`, άλλο σώμα | 422 | `IDEMPOTENCY_MISMATCH` | φίλτρο idempotency |
+| — | Ίδιο `Idempotency-Key`, άλλο σώμα (μετά το 2) | 422 | `IDEMPOTENCY_MISMATCH` | φίλτρο idempotency |
 | — | Πάνω από 60 αιτήματα/λεπτό με το ίδιο API key (μετά το 1) | 429 | `RATE_LIMITED` | φίλτρο rate limit |
 | ✓ | Επιτυχία | 200 / 201 | — | — |
 
@@ -179,7 +179,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
 
 ## 4. Το OpenAPI
 
-Αρχείο: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, έκδοση 1.1.4 της σύμβασης) · **14 operations** σε 11 paths · 16 schemas · 8 κοινές απαντήσεις στα `components/responses`.
+Αρχείο: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, έκδοση 1.1.5 της σύμβασης) · **14 operations** σε 11 paths · 16 schemas · 8 κοινές απαντήσεις στα `components/responses`.
 
 | Ομάδα (tag) | Operations |
 |---|---|
@@ -213,7 +213,7 @@ helpdesk-api/                     ← η υλοποίηση· στη δική σ
           schema:
             $ref: '#/components/schemas/CommentedActionRequest'
           example:
-            comment: Ο SMTP server είχε λήξει το πιστοποιητικό· ανανεώθηκε.
+            comment: Είχε λήξει το πιστοποιητικό του SMTP server· ανανεώθηκε.
     responses:
       '200': { $ref: '#/components/responses/TicketUpdated' }
       '400': { $ref: '#/components/responses/ValidationError' }
@@ -267,7 +267,7 @@ npx @redocly/cli lint docs/d6-api/openapi.yaml
 
 ## 6. Class diagram σχεδίασης
 
-Το module **Tickets**, σε τέσσερα πακέτα (επίπεδα), με τα ίδια ονόματα με τα components του Π3. Ο κανόνας εξάρτησης: web → service → domain ← persistence. Το module History φαίνεται μόνο ως interface (`IHistory`).
+Το module **Tickets**, σε τέσσερα πακέτα (επίπεδα), με τα ίδια ονόματα με τα components του Π3. Ο κανόνας εξάρτησης: web → service → domain ← persistence. Τα modules History και Identity & Access φαίνονται μόνο ως interfaces (`IHistory`, `IUserDirectory`).
 
 ![Class diagram σχεδίασης του module Tickets](uml/class-design.svg)
 
@@ -279,6 +279,7 @@ npx @redocly/cli lint docs/d6-api/openapi.yaml
 | §5.2, BR-01, BR-02 | `TicketStatus.canMoveTo`, που καλείται από `Ticket.moveTo` | 409 |
 | BR-03 | `Ticket.claim` / `release` · `TicketRepository.claimIfOpen` (ατομικό UPDATE) | 409 |
 | FR-02, BR-04 | `AccessPolicy.canHandle` | 403 |
+| §2, FR-23, FR-28 | `AccessPolicy.canComment` (οργανισμός), `canConfirm` (δημιουργός) | 403 |
 | FR-03, NFR-09 | `AccessPolicy.canSee` και φίλτρο οργανισμού στο query | 404 |
 | FR-11 | `TicketNumber` (value object με έλεγχο μορφής) · `TicketNumberGenerator` | — |
 | FR-60 | `IHistory.record`, στην ίδια συναλλαγή | — |
@@ -288,7 +289,7 @@ npx @redocly/cli lint docs/d6-api/openapi.yaml
 - **Rich domain:** το `Ticket` έχει μία μέθοδο ανά μετάβαση (`claim`, `resolve`, `reopen`…) και **κανέναν** public setter της κατάστασης. Ο πίνακας της §5.2 είναι δεδομένα μέσα στο enum `TicketStatus`.
 - **DTO ≠ entity:** τα `CreateTicketRequest` και `TicketResponse` είναι records του πακέτου web· ο controller μετατρέπει το πρώτο σε `CreateTicketCommand`, record του service, ώστε το service να μην εξαρτάται από το web· το entity `Ticket` δεν φεύγει ποτέ ως JSON.
 - **Αναφορά με id ανάμεσα σε modules:** το `Ticket` κρατά `assigneeId: Long [0..1]`, όχι `User` (ο χρήστης ανήκει στο Identity & Access).
-- **Interfaces για ό,τι αλλάζει ή περνά όρια modules:** `ITicketService` (το προσφέρει το module, Π3 §3.5), `IHistory`, `AccessPolicy`, `TicketNumberGenerator`.
+- **Interfaces για ό,τι αλλάζει ή περνά όρια modules:** `ITicketService` (το προσφέρει το module, Π3 §3.5), `IHistory`, `IUserDirectory`, `AccessPolicy`, `TicketNumberGenerator`.
 
 ## 7. Sequence diagrams
 
@@ -328,7 +329,7 @@ npx @redocly/cli lint docs/d6-api/openapi.yaml
 | Κάθε κουμπί του Π5 (ενέργειες ανά κατάσταση και ρόλο, Π5 §5) καλεί endpoint | ✓ · «Μεταφορά…» είναι R2 (FR-25) |
 | Οι καταστάσεις έχουν τα **ίδια** ονόματα στην §5.2, στο Π4, στο enum `TicketStatus` και στο OpenAPI | ✓ `OPEN`, `IN_PROGRESS`, `PENDING`, `RESOLVED`, `CLOSED` |
 | Κάθε `operationId` ⇄ μέθοδος του `ITicketService` ⇄ μήνυμα στα sequence | ✓ π.χ. `resolveTicket` ⇄ `resolve(number, comment, user)` |
-| Κάθε `alt` των sequence (404, 403, 409) υπάρχει στις απαντήσεις του endpoint στο OpenAPI | ✓ |
+| Κάθε `break` των sequence (404, 403, 409) υπάρχει στις απαντήσεις του endpoint στο OpenAPI | ✓ |
 | Κάθε πεδίο των request schemas υπάρχει στο αντίστοιχο DTO του class diagram | ✓ |
 | Τα πακέτα του class diagram αντιστοιχούν σε components του Π3 (C4 Επίπεδο 3) | ✓ · το SLA (R2) λείπει σκόπιμα |
 | Τα ADR που αναφέρονται (002, 006, 007, 009, 015, 016) υπάρχουν στο [`docs/adr/`](../adr/README.md) | ✓ |
@@ -376,7 +377,7 @@ docker compose up -d --build     # → http://localhost:8080/swagger-ui.html
 | Email μέσω outbox και RabbitMQ (ADR-002) | απλή ειδοποίηση μέσα στην εφαρμογή |
 | Σφάλματα `application/problem+json` με `code` (ADR-016) | υπάρχουν |
 
-Μια ομάδα που παραδίδει το bonus γράφει τον ίδιο πίνακα στο `src/README.md`. Το springdoc-openapi δίνει το OpenAPI του κώδικα στο `/v3/api-docs`, και συγκρίνεται με το `openapi.yaml` (π.χ. με `openapi-diff`). Ο κώδικας εξηγείται στο Παράρτημα Γ του βιβλίου και στο tutorial Spring Boot του μαθήματος.
+Μια ομάδα που παραδίδει το bonus γράφει τον ίδιο πίνακα στο `src/README.md`. Το springdoc-openapi δίνει το OpenAPI του κώδικα στο `/v3/api-docs`, και συγκρίνεται με το `openapi.yaml` (π.χ. με `oasdiff`). Ο κώδικας εξηγείται στο Παράρτημα Γ του βιβλίου και στο tutorial Spring Boot του μαθήματος.
 
 ## 11. Χρήση AI
 
@@ -397,7 +398,7 @@ docker compose up -d --build     # → http://localhost:8080/swagger-ui.html
   - [ ] Κάθε endpoint έχει **παράδειγμα** request (αν έχει σώμα) και response, και **όλους** τους κωδικούς σφάλματος που μπορεί να επιστρέψει
   - [ ] Μη επιτρεπτή μετάβαση → **409**· ticket άλλου οργανισμού → **404** (NFR-09)
   - [ ] Τα σφάλματα είναι `application/problem+json` με `code`
-  - [ ] Οι λίστες έχουν σελίδες· τα request schemas έχουν `additionalProperties: false`
+  - [ ] Οι λίστες της κύριας οντότητας έχουν σελίδες· τα request schemas έχουν `additionalProperties: false`
   - [ ] Class diagram: τύποι, ορατότητα, πολλαπλότητες· κανένας public setter της κατάστασης· πακέτα = components του Π3
   - [ ] Sequence diagrams: μηνύματα = μέθοδοι του class diagram· `alt` για τα σφάλματα· όριο συναλλαγής· το email ασύγχρονα
   - [ ] Η λίστα συνέπειας της ενότητας 8 ισχύει

@@ -60,6 +60,8 @@ package "service" {
   interface AccessPolicy {
     + canSee(t: Ticket, u: CurrentUser): boolean
     + canHandle(t: Ticket, u: CurrentUser): boolean
+    + canComment(t: Ticket, u: CurrentUser): boolean
+    + canConfirm(t: Ticket, u: CurrentUser): boolean
   }
   interface TicketNumberGenerator {
     + next(year: int): TicketNumber
@@ -88,6 +90,7 @@ package "domain" {
     + release(): void
     + requestInfo(): void
     + onCustomerReply(): void
+    + unassign(): void
     + resolve(now: Instant): void
     + confirm(): void
     + reopen(now: Instant): void
@@ -129,7 +132,7 @@ package "persistence" {
     + save(t: Ticket): Ticket
   }
   interface CommentRepository <<Repository>> {
-    + save(c: Comment): Comment
+    + findByTicketId(ticketId: Long): List<Comment>
   }
   interface OutboxRepository <<Repository>> {
     + add(e: DomainEvent): void
@@ -139,6 +142,12 @@ package "persistence" {
 package "history" <<module>> {
   interface IHistory {
     + record(e: DomainEvent): void
+  }
+}
+
+package "access" <<module>> {
+  interface IUserDirectory {
+    + find(id: Long)
   }
 }
 
@@ -155,6 +164,7 @@ TicketService --> "1" OutboxRepository
 TicketService --> "1" AccessPolicy
 TicketService --> "1" TicketNumberGenerator
 TicketService --> "1" IHistory
+TicketService --> "1" IUserDirectory
 Ticket "1" *-- "0..*" Comment : comments
 Ticket --> "1" TicketStatus
 Ticket --> "1" TicketNumber

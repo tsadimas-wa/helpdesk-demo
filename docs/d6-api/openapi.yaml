@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Helpdesk — Tickets API
-  version: 1.1.4
+  version: 1.1.5
   description: |
     REST API της υπηρεσίας tickets (module **Tickets** του API Application, Π3).
     Υπόδειγμα για το Π6. Οι μεταβάσεις ακολουθούν τον πίνακα της §5.2 της
@@ -40,6 +40,11 @@ info:
     `{number}`· παράδειγμα `409` για κλειστό ticket· `maxLength` στο
     `agentId`· το ιστορικό απαντά `403`, όχι `404`, στον πελάτη που ζητά
     το ιστορικό ticket του οργανισμού του (FR-61).
+
+    **1.1.5** (προδιαγραφή 2.14): μόνο περιγραφές και ένα παράδειγμα. Πότε
+    δίνεται `TICKET_CLOSED` και πότε `INVALID_TRANSITION` σε κλειστό ticket
+    (BR-02)· η σειρά των tickets με ίση προτεραιότητα (FR-20). Κανένα σχήμα
+    και κανένας κωδικός δεν άλλαξε.
   contact:
     name: Ομάδα Helpdesk
   license:
@@ -164,7 +169,7 @@ paths:
           example: me
         - name: sort
           in: query
-          description: Πεδίο ταξινόμησης· `-` μπροστά για φθίνουσα
+          description: Πεδίο ταξινόμησης· `-` μπροστά για φθίνουσα. Σε ίση προτεραιότητα προηγείται το παλιότερο ticket (FR-20).
           schema:
             type: string
             enum: [createdAt, -createdAt, priority, -priority, updatedAt, -updatedAt]
@@ -389,7 +394,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CommentedActionRequest'
             example:
-              comment: Ο SMTP server είχε λήξει το πιστοποιητικό· ανανεώθηκε.
+              comment: Είχε λήξει το πιστοποιητικό του SMTP server· ανανεώθηκε.
       responses:
         '200':
           $ref: '#/components/responses/TicketUpdated'
@@ -509,7 +514,7 @@ paths:
         αν δεν έχει ανατεθειμένο agent (BR-17), και ειδοποιείται ο agent ή η
         ομάδα (FR-32).
         `INTERNAL` επιτρέπεται μόνο σε agent και supervisor (FR-24). Σε
-        `CLOSED` ticket απαντά `409` (BR-02)· το ίδιο σχόλιο πελάτη μετά τη λήξη
+        `CLOSED` ticket απαντά `409` με `code: TICKET_CLOSED` (BR-02)· το ίδιο σχόλιο πελάτη μετά τη λήξη
         της προθεσμίας της §5.2, ακόμη κι αν δεν έχει τρέξει η εργασία. Η κεφαλίδα `Idempotency-Key`
         προστατεύει από διπλό σχόλιο, που δεν θα διορθωνόταν ποτέ (BR-07, BR-08).
       parameters:
@@ -858,7 +863,11 @@ components:
           type: string
         code:
           type: string
-          description: Σταθερός κωδικός για τον client (π.χ. για μήνυμα στο UI)
+          description: |
+            Σταθερός κωδικός για τον client (π.χ. για μήνυμα στο UI). Σε κλειστό
+            ticket (BR-02), το `TICKET_CLOSED` δίνεται μόνο στις ενέργειες που δεν
+            είναι μεταβάσεις, δηλαδή σχόλιο και αλλαγή προτεραιότητας· μια μετάβαση
+            εκτός του πίνακα της §5.2 δίνει `INVALID_TRANSITION`.
           enum: [VALIDATION_FAILED, NOT_FOUND, FORBIDDEN, INVALID_TRANSITION, ALREADY_CLAIMED, TICKET_CLOSED, CONCURRENT_MODIFICATION, IDEMPOTENCY_MISMATCH, UNAUTHORIZED, RATE_LIMITED]
         errors:
           type: array
@@ -951,7 +960,7 @@ components:
                 status: 409
                 code: ALREADY_CLAIMED
             ticketClosed:
-              summary: Το ticket είναι κλειστό (BR-02)
+              summary: Σχόλιο ή αλλαγή προτεραιότητας σε κλειστό ticket (BR-02)
               value:
                 type: https://helpdesk.example.gr/problems/ticket-closed
                 title: Το ticket είναι κλειστό

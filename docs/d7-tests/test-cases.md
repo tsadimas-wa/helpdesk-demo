@@ -21,7 +21,7 @@
 | TC-02 | §5.2 | In Progress, agent ο Ν | Ν: `POST /request-info`, σχόλιο «Μπορείτε να μας στείλετε το μήνυμα λάθους;» | 200· Pending· email στη Μ (FR-31)· ο χρόνος SLA σταματά |
 | TC-03 | §5.2, FR-23 | Pending, agent ο Ν | Μ: `POST /comments`, δημόσιο, «Επισυνάπτω το μήνυμα» | 201· In Progress· email στον Ν (FR-32)· ο χρόνος SLA συνεχίζει |
 | TC-04 | §5.2, BR-17 | Pending, χωρίς agent | Μ: `POST /comments`, δημόσιο | 201· Open· email στους agents της ομάδας (FR-32) |
-| TC-05 | §5.2, FR-22 | In Progress, agent ο Ν | Ν: `POST /resolve`, σχόλιο «Ανανεώθηκε το πιστοποιητικό» | 200· Resolved· email στη Μ με «Επιβεβαίωση» και «Δεν λύθηκε» |
+| TC-05 | §5.2, FR-22 | In Progress, agent ο Ν | Ν: `POST /resolve`, σχόλιο «Ανανεώθηκε το πιστοποιητικό» | 200· Resolved· email στη Μ με «Επιβεβαίωση» και «Δεν λύθηκε…» |
 | TC-05b | §5.2 | In Progress, agent ο Ν | Ν: `POST /resolve` χωρίς σχόλιο | 400 `VALIDATION_FAILED`· καμία αλλαγή |
 | TC-06 | §5.2 | In Progress, agent ο Ν | Ν: `POST /release` | 200· Open, χωρίς agent· ξανά στην ουρά |
 | TC-07 | §5.2, FR-28 | Resolved πριν από 2 ημέρες, agent ο Ν | Μ: `POST /reopen`, σχόλιο «Εμφανίστηκε ξανά σήμερα» | 200· In Progress, agent ο Ν· email στον Ν· ο χρόνος SLA επίλυσης συνεχίζει από εκεί που είχε σταματήσει |

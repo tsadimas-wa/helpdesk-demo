@@ -55,10 +55,10 @@ relay ->> mq : publish TicketCreated\n{event_id, number, email, lang}
 relay -> db : UPDATE outbox\nSET published
 mq ->> worker : deliver
 activate worker
-worker -> worker : event_id ήδη\nστα processed_events;
+worker -> db : event_id ήδη\nστα processed_events;
 alt όχι: νέο event
   worker -> smtp : αποστολή email (FR-30)
-  worker -> worker : INSERT event_id\nστα processed_events
+  worker -> db : INSERT event_id\nστα processed_events
   worker ->> mq : ack
 else ναι: διπλό
   worker ->> mq : ack, χωρίς email

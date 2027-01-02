@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1060 570" width="1060" height="570" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="wf-helpdesk-portal-dd-title wf-helpdesk-portal-dd-desc">
+<title id="wf-helpdesk-portal-dd-title">Wireframes του portal: P1 Τα tickets μου και P2 Νέο ticket</title>
+<desc id="wf-helpdesk-portal-dd-desc">Αριστερά η λίστα του πελάτη, με το κουμπί Νέο ticket και τα tickets που περιμένουν τον πελάτη πρώτα. Δεξιά η φόρμα δημιουργίας σε μία στήλη: τίτλος, κατηγορία με περιγραφές, προτεραιότητα, περιγραφή, συνημμένα του R2 με διακεκομμένο περίγραμμα, κουμπί Υποβολή ticket. Οι αριθμοί αντιστοιχούν στις σημειώσεις του κειμένου.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+<marker id="arrow-start" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f4e8c"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e6b2e"/></marker>
+<marker id="arrow-new" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e6b2e"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f7f7f7"/><line x1="0" y1="0" x2="0" y2="6" stroke="#d9d9d9" stroke-width="3"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g id="arrows">
+
+</g>
+<g id="labels">
+
+</g>
+<g id="nodes">
+<text x="20" y="22" fill="#222222" font-size="14" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">P1 Τα tickets μου</text>
+<rect x="20" y="34" width="500" height="386" rx="6" fill="#ffffff" stroke="#8a8a8a" stroke-width="1.2"/>
+<rect x="20" y="34" width="500" height="26" rx="6" fill="#f3f3f3" stroke="#8a8a8a" stroke-width="1.2"/>
+<circle cx="34" cy="47" r="3.5" fill="#c4c4c4"/>
+<circle cx="46" cy="47" r="3.5" fill="#c4c4c4"/>
+<circle cx="58" cy="47" r="3.5" fill="#c4c4c4"/>
+<rect x="76" y="39" width="430" height="16" rx="8" fill="#ffffff" stroke="#c4c4c4" stroke-width="1"/>
+<text x="86" y="51" fill="#5f5f5f" font-size="12" font-weight="500" font-family="'DejaVu Sans Mono', ui-monospace, monospace" text-anchor="start">/portal/tickets</text>
+<line x1="20" y1="90" x2="520" y2="90" stroke="#cfcfcf" stroke-width="1"/>
+<text x="34" y="80" fill="#222222" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Helpdesk · Alfa ΑΕ</text>
+<text x="506" y="80" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="end">EL | EN · Μαρία Κ.</text>
+<text x="34" y="124" fill="#222222" font-size="16" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Τα tickets μου</text>
+<rect x="386" y="106" width="118" height="26" rx="4" fill="#333333" stroke="#333333" stroke-width="1"/>
+<text x="445" y="123.5" fill="#ffffff" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">+ Νέο ticket</text>
+<circle cx="372" cy="119" r="11" fill="#d64545"/><text x="372" y="123.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">1</text>
+<text x="34" y="156" fill="#5f5f5f" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Κατάσταση</text>
+<text x="170" y="156" fill="#5f5f5f" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Τίτλος</text>
+<text x="440" y="156" fill="#5f5f5f" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Ενημέρωση</text>
+<line x1="30" y1="164" x2="510" y2="164" stroke="#bdbdbd" stroke-width="1"/>
+<circle cx="140" cy="152" r="11" fill="#d64545"/><text x="140" y="156.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">2</text>
+<rect x="30" y="170" width="480" height="50" rx="2" fill="#fdecd5" stroke="#fdecd5" stroke-width="0"/>
+<rect x="34" y="185" width="114" height="20" rx="10" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="91" y="199" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Περιμένει εσάς</text>
+<text x="170" y="191" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Δεν φτάνουν τα email</text>
+<text x="170" y="209" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">HD-2026-00042 · Απαντήστε</text>
+<text x="440" y="200" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">10:42</text>
+<line x1="30" y1="223" x2="510" y2="223" stroke="#cfcfcf" stroke-width="1"/>
+<rect x="30" y="226" width="480" height="50" rx="2" fill="#fdecd5" stroke="#fdecd5" stroke-width="0"/>
+<rect x="34" y="241" width="79" height="20" rx="10" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="73.5" y="255" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Επιλύθηκε</text>
+<text x="170" y="247" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Αργή φόρτωση αναφορών</text>
+<text x="170" y="265" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">HD-2026-00031 · Επιβεβαιώστε</text>
+<text x="440" y="256" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">χθες</text>
+<line x1="30" y1="279" x2="510" y2="279" stroke="#cfcfcf" stroke-width="1"/>
+<rect x="34" y="297" width="86" height="20" rx="10" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="77" y="311" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Σε εξέλιξη</text>
+<text x="170" y="303" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Λάθος ΑΦΜ στο τιμολόγιο</text>
+<text x="170" y="321" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">HD-2026-00038</text>
+<text x="440" y="312" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">2 ημ.</text>
+<line x1="30" y1="335" x2="510" y2="335" stroke="#cfcfcf" stroke-width="1"/>
+<rect x="34" y="353" width="65" height="20" rx="10" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="66.5" y="367" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Κλειστό</text>
+<text x="170" y="359" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Νέος χρήστης λογιστηρίου</text>
+<text x="170" y="377" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">HD-2026-00012</text>
+<text x="440" y="368" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">12/11</text>
+<line x1="30" y1="391" x2="510" y2="391" stroke="#cfcfcf" stroke-width="1"/>
+<circle cx="496" cy="196" r="11" fill="#d64545"/><text x="496" y="200.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">3</text>
+<text x="540" y="22" fill="#222222" font-size="14" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">P2 Νέο ticket</text>
+<rect x="540" y="34" width="500" height="520" rx="6" fill="#ffffff" stroke="#8a8a8a" stroke-width="1.2"/>
+<rect x="540" y="34" width="500" height="26" rx="6" fill="#f3f3f3" stroke="#8a8a8a" stroke-width="1.2"/>
+<circle cx="554" cy="47" r="3.5" fill="#c4c4c4"/>
+<circle cx="566" cy="47" r="3.5" fill="#c4c4c4"/>
+<circle cx="578" cy="47" r="3.5" fill="#c4c4c4"/>
+<rect x="596" y="39" width="430" height="16" rx="8" fill="#ffffff" stroke="#c4c4c4" stroke-width="1"/>
+<text x="606" y="51" fill="#5f5f5f" font-size="12" font-weight="500" font-family="'DejaVu Sans Mono', ui-monospace, monospace" text-anchor="start">/portal/tickets/new</text>
+<line x1="540" y1="90" x2="1040" y2="90" stroke="#cfcfcf" stroke-width="1"/>
+<text x="554" y="80" fill="#222222" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Helpdesk · Alfa ΑΕ</text>
+<text x="1026" y="80" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="end">EL | EN · Μαρία Κ.</text>
+<text x="560" y="124" fill="#222222" font-size="16" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Νέο ticket</text>
+<text x="560" y="154" fill="#222222" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Τίτλος *</text>
+<rect x="560" y="162" width="430" height="28" rx="3" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="570" y="181" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">π.χ. Δεν φτάνουν τα email ειδοποιήσεων</text>
+<text x="990" y="154" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="end">έως 120 χαρακτήρες</text>
+<circle cx="1016" cy="158" r="11" fill="#d64545"/><text x="1016" y="162.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">1</text>
+<text x="560" y="212" fill="#222222" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Κατηγορία *</text>
+<circle cx="567" cy="230" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="580" y="234.5" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Τεχνικό</text>
+<text x="637.8" y="234.5" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">σφάλματα, email, απόδοση</text>
+<circle cx="567" cy="252" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="580" y="256.5" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Τιμολόγηση</text>
+<text x="660" y="256.5" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">τιμολόγια, πληρωμές</text>
+<circle cx="567" cy="274" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="580" y="278.5" fill="#222222" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Λογαριασμός</text>
+<text x="667.4" y="278.5" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">χρήστες, κωδικοί, δικαιώματα</text>
+<circle cx="1016" cy="230" r="11" fill="#d64545"/><text x="1016" y="234.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">2</text>
+<text x="560" y="300" fill="#222222" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Προτεραιότητα</text>
+<circle cx="567" cy="318" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="580" y="322.5" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Low</text>
+<circle cx="663" cy="318" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<circle cx="663" cy="318" r="3.5" fill="#333333"/>
+<text x="676" y="322.5" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Normal</text>
+<circle cx="759" cy="318" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="772" y="322.5" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">High</text>
+<circle cx="855" cy="318" r="6.5" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="868" y="322.5" fill="#222222" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Urgent</text>
+<text x="560" y="344" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Urgent: η υπηρεσία σας είναι εκτός λειτουργίας</text>
+<circle cx="1016" cy="318" r="11" fill="#d64545"/><text x="1016" y="322.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">3</text>
+<text x="560" y="372" fill="#222222" font-size="12" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Περιγραφή *</text>
+<rect x="560" y="380" width="430" height="62" rx="3" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+<text x="990" y="372" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="end">Τι έγινε, από πότε, τι δοκιμάσατε ήδη;</text>
+<rect x="560" y="454" width="430" height="30" rx="3" fill="#ffffff" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="5,3"/>
+<text x="570" y="474" fill="#5f5f5f" font-size="12" font-weight="500" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Συνημμένα (R2): έως 5 αρχεία, 5 MB το καθένα</text>
+<circle cx="1016" cy="469" r="11" fill="#d64545"/><text x="1016" y="473.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">4</text>
+<rect x="560" y="502" width="140" height="30" rx="4" fill="#333333" stroke="#333333" stroke-width="1"/>
+<text x="630" y="521.5" fill="#ffffff" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Υποβολή ticket</text>
+<text x="720" y="522" fill="#1f4e8c" font-size="12" font-weight="600" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Ακύρωση</text>
+<line x1="720" y1="525" x2="769.0" y2="525" stroke="#1f4e8c" stroke-width="1"/>
+<circle cx="1016" cy="517" r="11" fill="#d64545"/><text x="1016" y="521.5" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, Lato, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">5</text>
+</g>
+</svg>

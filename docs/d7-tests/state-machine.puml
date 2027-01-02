@@ -24,10 +24,9 @@ Resolved --> Closed : confirm (FR-28)
 Resolved --> Closed : after(λήξη 7 ημερών)
 Pending --> Closed : after(λήξη 14 ημερών) (BR-16)
 
-Closed --> [*]
-
+' Χωρίς τελική κατάσταση: το Closed ticket δεν αλλάζει, αλλά δεν διαγράφεται (Κεφάλαιο 9.4)
 state "In Progress" as InProgress
-note right of Closed
+note bottom of Closed
   BR-02: δεν τροποποιείται από χρήστες,
   κανένα σχόλιο. Εξαίρεση: FR-62, FR-63.
   Κάθε μετάβαση που δεν υπάρχει

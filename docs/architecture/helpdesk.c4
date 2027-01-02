@@ -118,7 +118,7 @@ model {
 
     db = database 'Βάση δεδομένων' {
       technology 'PostgreSQL'
-      description 'Tickets, χρήστες, ιστορικό, πολιτικές SLA, outbox'
+      description 'Tickets, χρήστες, ιστορικό, πολιτικές SLA, outbox· χωριστό σχήμα για τα event_id του worker (ADR-006)'
     }
     mq = broker 'Message Broker' {
       technology 'RabbitMQ'
@@ -178,7 +178,7 @@ model {
     technology 'SQL'
   }
   relay -> repositories 'διαβάζει το outbox' {
-    description 'διαβάζει τα events του outbox και σημειώνει sent = true· μόνο τα Repositories φτάνουν στη βάση'
+    description 'διαβάζει τα events του outbox και σημειώνει sent = true· μέσα στο API, μόνο τα Repositories φτάνουν στη βάση'
   }
   relay -> mq 'δημοσιεύει events' {
     technology 'AMQP'
@@ -195,6 +195,10 @@ model {
 
   mq -> worker 'παραδίδει events' {
     technology 'AMQP'
+  }
+  worker -> db 'γράφει τα event_id που έστειλε' {
+    technology 'SQL'
+    description 'δικό του σχήμα (ADR-006)· δεν διαβάζει τους πίνακες του API (ADR-004)'
   }
   worker -> smtp 'στέλνει email' {
     technology 'SMTP'

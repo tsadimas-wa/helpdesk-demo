@@ -12,7 +12,7 @@
 | [ADR-006](0006-idempotent-consumer.md) | At-least-once, idempotent consumer και DLQ | NFR-06 |
 | [ADR-007](0007-idempotency-key.md) | Idempotency key στη δημιουργία ticket | FR-10, FR-16, IF-02 |
 | [ADR-008](0008-failure-tactics.md) | Timeout, retry, circuit breaker, bulkhead, fallback | NFR-01, NFR-04, FR-50, FR-51 |
-| [ADR-009](0009-sync-vs-async.md) | Σύγχρονη ή ασύγχρονη επικοινωνία ανά αλληλεπίδραση | NFR-01, FR-21, BR-04 |
+| [ADR-009](0009-sync-vs-async.md) | Σύγχρονη ή ασύγχρονη επικοινωνία ανά αλληλεπίδραση | NFR-01, FR-21, BR-03 |
 | [ADR-010](0010-no-event-sourcing-cqrs.md) | Όχι event sourcing ή CQRS ως βασική αρχιτεκτονική | FR-60/61, FR-50 |
 | [ADR-011](0011-traefik-reverse-proxy.md) | Traefik ως reverse proxy και load balancer, χωρίς API gateway | NFR-04, FR-16, IF-02 |
 | [ADR-012](0012-stateless-horizontal-scaling.md) | Stateless API με οριζόντια κλιμάκωση | NFR-04, NFR-05, IF-04 |

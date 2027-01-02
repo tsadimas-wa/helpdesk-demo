@@ -103,13 +103,13 @@ docs/
 | API Application | Ένα deployable για όλη τη λογική | ADR-001 |
 | Notification Worker | Διαφορετικό προφίλ αποτυχίας (SMTP) | ADR-001, ADR-002 |
 | Message Broker | Τα email δεν καθυστερούν τον χρήστη | ADR-002, FR-33, NFR-06 |
-| Βάση δεδομένων | Ticket, ιστορικό και outbox σε μία συναλλαγή | FR-60/61, ADR-002 |
+| Βάση δεδομένων | Ticket, ιστορικό και outbox σε μία συναλλαγή· χωριστό σχήμα για τα `event_id` του worker | FR-60/61, ADR-002, ADR-006 |
 | Object Storage (`#later`) | Τα συνημμένα εκτός βάσης | IF-04 (R2) |
 | Μητρώο διαγραφών (`#later`) | Πρέπει να επιζεί από μια επαναφορά της βάσης | ADR-019, FR-62 (R2)· προστέθηκε με το Π8 |
 
 ### 3.3 C4: Components του API
 
-Το εσωτερικό της κεντρικής υπηρεσίας, του API Application (ADR-001). Τα βέλη προς τη βάση και τον broker του Επιπέδου 2 φαίνονται εδώ ως βέλη των Repositories και του Outbox Relay.
+Το εσωτερικό της κεντρικής υπηρεσίας, του API Application (ADR-001). Τα βέλη του API προς τη βάση και τον broker, στο Επίπεδο 2, φαίνονται εδώ ως βέλη των Repositories και του Outbox Relay.
 
 ![C4 Επίπεδο 3 — Components του API](img/c4-components.png)
 
